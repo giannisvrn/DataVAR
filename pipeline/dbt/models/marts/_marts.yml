@@ -9,6 +9,13 @@ models:
         data_tests: [unique, not_null]
       - name: label
         description: Display name, e.g. "UEFA Euro 2024".
+        data_tests: [not_null]
+      - name: provider
+        data_tests: &providers
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [statsbomb, skillcorner, metrica]
 
   - name: dim_match
     description: One row per match.
@@ -16,6 +23,8 @@ models:
       - name: match_key
         description: "Our key: provider:match_id."
         data_tests: [unique, not_null]
+      - name: provider
+        data_tests: *providers
       - name: competition_season_key
         data_tests:
           - not_null
@@ -25,12 +34,28 @@ models:
                 field: competition_season_key
       - name: home_team_key
         data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_key
+      - name: away_team_key
+        data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_team')
                 field: team_key
       - name: duration_minutes
         description: Length of the match without a penalty shootout.
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 85, max_value: 140}
+      - name: home_score
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 15}
 
   - name: dim_team
     description: One row per provider team, named as in its latest match.
@@ -38,6 +63,8 @@ models:
       - name: team_key
         description: "Our key: provider:team_id."
         data_tests: [unique, not_null]
+      - name: team_name
+        data_tests: [not_null]
 
   - name: dim_player
     description: >
@@ -51,8 +78,14 @@ models:
         data_tests: [unique, not_null]
       - name: display_name
         data_tests: [not_null]
+      - name: primary_position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Goalkeeper, Defender, Midfielder, Attacker]
       - name: latest_team_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_team')
@@ -75,6 +108,54 @@ models:
               arguments:
                 to: ref('dim_match')
                 field: match_key
+          # Full matches only: StatsBomb's oldest matches are the sparsest.
+          - rows_per_match:
+              arguments:
+                min_rows: 1000
+                max_rows: 8000
+                match_filter: has_event_data
+      - name: event_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [GENERIC, PASS, SHOT, TAKE_ON, CARRY, CLEARANCE, INTERCEPTION, DUEL,
+                  SUBSTITUTION, CARD, PLAYER_ON, PLAYER_OFF, RECOVERY, MISCONTROL, BALL_OUT,
+                  FOUL_COMMITTED, GOALKEEPER, PRESSURE, FORMATION_CHANGE]
+      - name: period_id
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: timestamp_s
+        data_tests: [not_null]
+      - name: body_part_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [RIGHT_FOOT, LEFT_FOOT, HEAD, OTHER, HEAD_OTHER, BOTH_HANDS, CHEST,
+                  LEFT_HAND, RIGHT_HAND, DROP_KICK, KEEPER_ARM, NO_TOUCH]
+      - name: set_piece_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [GOAL_KICK, FREE_KICK, THROW_IN, CORNER_KICK, PENALTY, KICK_OFF]
+      - name: duel_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [AERIAL, GROUND, LOOSE_BALL, SLIDING_TACKLE, TACKLE]
+      # Balls going out of play are placed just off the pitch.
+      - name: x
+        data_tests:
+          - in_range:
+              arguments: {min_value: -5, max_value: 125}
+      - name: y
+        data_tests:
+          - in_range:
+              arguments: {min_value: -5, max_value: 95}
 
   - name: fct_shots
     description: >
@@ -84,8 +165,41 @@ models:
     columns:
       - name: shot_key
         data_tests: [unique, not_null]
+      - name: match_key
+        data_tests:
+          - rows_per_match:
+              arguments:
+                min_rows: 1
+                max_rows: 70
+                match_filter: has_event_data
+      - name: player_key
+        data_tests: [not_null]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [GOAL, SAVED, OFF_TARGET, BLOCKED, POST]
+      - name: shot_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Open Play, Penalty, Free Kick, Corner, Kick Off]
+      - name: distance_m
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 110}
+      - name: angle_rad
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 3.1416}
       - name: provider_xg
         description: StatsBomb's xG. Null for providers without xG.
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 1}
       - name: assister_player_key
         description: Player whose pass set up the shot (StatsBomb key pass link).
 
@@ -99,7 +213,18 @@ models:
         data_tests: [unique, not_null]
       - name: player_key
         data_tests:
+          - not_null
           - relationships:
               arguments:
                 to: ref('dim_player')
                 field: player_key
+      - name: minutes_played
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 140}
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Goalkeeper, Defender, Midfielder, Attacker]

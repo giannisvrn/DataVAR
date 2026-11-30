@@ -6,21 +6,86 @@ models:
     columns:
       - name: competition_season_key
         data_tests: [unique, not_null]
+      - name: provider
+        data_tests: &providers
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [statsbomb, skillcorner, metrica]
 
   - name: stg_matches
     description: Matches with our keys. Pitch size defaults to 105 x 68 where the provider gives none.
     columns:
       - name: match_key
         data_tests: [unique, not_null]
+      - name: provider
+        data_tests: *providers
+      - name: home_team_key
+        data_tests: [not_null]
+      - name: away_team_key
+        data_tests: [not_null]
+      - name: pitch_length_m
+        data_tests:
+          - in_range:
+              arguments: {min_value: 90, max_value: 120}
+      - name: pitch_width_m
+        data_tests:
+          - in_range:
+              arguments: {min_value: 45, max_value: 90}
 
   - name: stg_periods
     description: Match periods with their duration and their offset from kick-off.
+    columns:
+      - name: match_key
+        data_tests:
+          - rows_per_match:
+              arguments: {min_rows: 2, max_rows: 5}
+      - name: duration_s
+        data_tests:
+          - not_null
+          # Halves of 40-60 minutes, extra-time periods of 15+, and shootouts.
+          - in_range:
+              arguments: {min_value: 60, max_value: 4200}
 
   - name: stg_lineups
     description: Squad players per match. display_name prefers the provider's short name.
+    columns:
+      - name: match_key
+        data_tests:
+          # Two squads of 11 to 26.
+          - rows_per_match:
+              arguments: {min_rows: 22, max_rows: 52}
+      - name: player_key
+        data_tests: [not_null]
+      - name: ground
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [home, away]
+      - name: starting_position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: &position_codes [AM, ATT, CAM, CB, CDM, CM, DEF, DM, FB, GK, LAM, LB, LCB,
+                  LCM, LDM, LF, LM, LW, LWB, MID, RAM, RB, RCB, RCM, RDM, RF, RM, RW, RWB,
+                  ST, WM]
 
   - name: stg_player_positions
     description: On-pitch spells, one row per spell in one position.
+    columns:
+      - name: player_key
+        data_tests: [not_null]
+      - name: position_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: *position_codes
+      - name: position_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: &position_groups [Goalkeeper, Defender, Midfielder, Attacker]
 
   - name: stg_events
     description: >
@@ -33,9 +98,38 @@ models:
 
   - name: stg_freeze_frames
     description: Freeze-frame player positions in our pitch coordinates, exact duplicates removed.
+    columns:
+      - name: is_teammate
+        data_tests: [not_null]
 
   - name: stg_tracking_frames
     description: Tracking frames in our pitch coordinates (home team attacking left to right).
+    columns:
+      - name: match_key
+        data_tests:
+          # 10 fps (SkillCorner, frames without data dropped) to 25 fps (Metrica).
+          - rows_per_match:
+              arguments:
+                min_rows: 20000
+                max_rows: 200000
+                match_filter: has_tracking
+      - name: ball_state
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [alive, dead]
 
   - name: stg_tracking_players
     description: Tracked players per frame in our pitch coordinates.
+    columns:
+      - name: player_key
+        data_tests: [not_null]
+      - name: x
+        data_tests:
+          # Tracking follows players a little way off the pitch.
+          - in_range:
+              arguments: {min_value: -15, max_value: 120}
+      - name: y
+        data_tests:
+          - in_range:
+              arguments: {min_value: -15, max_value: 83}
