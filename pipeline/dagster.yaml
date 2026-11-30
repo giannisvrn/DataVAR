@@ -1,0 +1,6 @@
+# Dagster instance settings. `fdp dagster ...` copies this into data/dagster/
+# (DAGSTER_HOME), where Dagster also keeps its run history.
+run_retries:
+  enabled: true
+telemetry:
+  enabled: false

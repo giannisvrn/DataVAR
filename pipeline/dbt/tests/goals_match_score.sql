@@ -1,3 +1,4 @@
+{{ config(meta={'dagster': {'ref': {'name': 'dim_match'}}}) }}
 -- For matches with event data, goals from shots plus own goals must add up to
 -- the final score for both teams (penalty shootouts excluded).
 with goals as (

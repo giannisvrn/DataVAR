@@ -130,7 +130,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] dbt project: sources, staging models, `dim_*` tables
 - [x] `fct_events`, `fct_shots`, `fct_player_match`
 - [x] dbt tests: unique and not-null keys, accepted values, row counts per match
-- [ ] Dagster assets for loaders and dbt, a daily schedule, retries, asset checks
+- [x] Dagster assets for loaders and dbt, a daily schedule, retries, asset checks
 - [ ] Own xG model, evaluation notebook, scores written back to `fct_shots`
 - [ ] VAEP and xT via socceraction into `fct_actions_valued`
 - [ ] `fct_player_season` with percentiles, and `player_similarity`

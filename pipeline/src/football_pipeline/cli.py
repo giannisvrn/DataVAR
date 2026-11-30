@@ -155,5 +155,25 @@ def dbt(ctx: typer.Context) -> None:
     raise typer.Exit(code=code)
 
 
+@app.command(
+    "dagster",
+    context_settings={"allow_extra_args": True, "ignore_unknown_options": True},
+)
+def dagster(ctx: typer.Context) -> None:
+    """Run the Dagster CLI with DAGSTER_HOME in data/dagster, e.g. `fdp dagster dev`."""
+    import shutil
+    import subprocess
+
+    from football_pipeline.paths import REPO_ROOT, data_dir
+
+    home = (data_dir() / "dagster").resolve()
+    home.mkdir(parents=True, exist_ok=True)
+    shutil.copy(REPO_ROOT / "pipeline" / "dagster.yaml", home / "dagster.yaml")
+    env = {**os.environ, "DAGSTER_HOME": str(home), "FDP_DATA_DIR": str(data_dir().resolve())}
+    exe = shutil.which("dagster") or "dagster"
+    code = subprocess.call([exe, *(ctx.args or ["dev"])], cwd=REPO_ROOT, env=env)
+    raise typer.Exit(code=code)
+
+
 if __name__ == "__main__":
     app()

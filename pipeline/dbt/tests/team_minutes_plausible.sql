@@ -1,3 +1,4 @@
+{{ config(meta={'dagster': {'ref': {'name': 'int_player_match_minutes'}}}) }}
 -- A team's player minutes in a match should be close to 11 x the match length:
 -- at least 9 players' worth (two red cards) and at most 11 plus a little overlap.
 with team_minutes as (

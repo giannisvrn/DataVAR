@@ -1,3 +1,4 @@
+{{ config(meta={'dagster': {'ref': {'name': 'stg_lineups'}}}) }}
 -- Every match has exactly two teams in its lineups, each with 11 starters.
 with teams as (
     select match_key, team_key, count(*) filter (where is_starter) as starters

@@ -15,6 +15,7 @@ football-pipeline = { workspace = true }
 
 [dependency-groups]
 dev = [
+    "dagster-webserver>=1.13.31",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -42,3 +43,7 @@ python_version = "3.12"
 files = ["pipeline/src"]
 ignore_missing_imports = true
 check_untyped_defs = true
+
+[tool.dagster]
+module_name = "football_pipeline.definitions"
+code_location_name = "football"

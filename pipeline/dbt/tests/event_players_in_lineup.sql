@@ -1,3 +1,4 @@
+{{ config(meta={'dagster': {'ref': {'name': 'fct_events'}}}) }}
 -- Every player in an event belongs to that match's lineup.
 select e.match_key, e.player_key, count(*) as events
 from {{ ref('fct_events') }} as e
