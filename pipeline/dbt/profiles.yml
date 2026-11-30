@@ -1,0 +1,8 @@
+# Run dbt through `uv run fdp dbt ...`, which sets FDP_DATA_DIR to an absolute path.
+football:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FDP_DATA_DIR') }}/warehouse.duckdb"
+      threads: 4

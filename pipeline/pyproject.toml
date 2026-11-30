@@ -1,0 +1,22 @@
+[project]
+name = "football-pipeline"
+version = "0.1.0"
+description = "Loaders, orchestration and models for the football data platform"
+authors = [{ name = "Ioannis Vryonis" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "dbt-duckdb>=1.11.1",
+    "duckdb>=2.0.1",
+    "httpx>=0.29.0",
+    "kloppy>=3.19.1",
+    "polars>=2.2.0",
+    "pyarrow>=26.0.1",
+    "typer>=0.29.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[project.scripts]
+fdp = "football_pipeline.cli:app"

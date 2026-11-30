@@ -1,0 +1,187 @@
+# Football Data Platform: spec and checklist
+
+Working name. Rename it once there's a better one.
+
+## Why this exists
+
+I'm moving to Copenhagen on 22 January 2027 for an MSc and want a job in football: data engineer, data analyst or software engineer at a club, at Veo, at Better Collective or similar. My CV already shows the data engineering. This project shows I understand football data.
+
+The project follows one line: match video → tracking data → pipeline → analysis.
+
+- The platform loads open football data from several providers into one model, runs it on a schedule with tests, and serves a scouting app.
+- The CV pipeline turns footage of a match I film myself into tracking data in the same format, and the platform loads it like any other provider.
+- The write-up shows both, with one short scouting example built from the app.
+
+Audience: club data teams (FC Copenhagen, Brøndby, FC Nordsjælland, FC Midtjylland), Veo, Better Collective. Each should be able to see in two minutes how I'd be useful to them.
+
+## Hard rules
+
+- Deadline: everything public by 22 January 2027.
+- The CV work stops on 14 January wherever it has got to. A working pipeline with documented limits is worth more than an unfinished one.
+- Open data only (see the data table). Credit the providers.
+- Skills: design-taste-frontend for every UI change, humanizer for every piece of prose people will read. Details in `CLAUDE.md`.
+
+## Architecture
+
+```
+StatsBomb open data ──┐
+SkillCorner open data ┤
+Metrica sample data ──┼─► kloppy ─► raw Parquet ─► dbt (DuckDB) ─► marts ─► Postgres ─► Next.js app
+Our CV pipeline ──────┘    (one format)            staging → marts     (Supabase)
+                                   ▲
+                         Dagster runs it all: schedules, retries, asset checks
+```
+
+| Layer | Choice | Why |
+|---|---|---|
+| Loading | Python 3.12, `uv`, `kloppy` | kloppy is the open-source library for reading different providers into one format |
+| Storage (build) | Parquet + DuckDB | Fast and free, and dbt-duckdb works well on one laptop |
+| Transforms | dbt (`dbt-duckdb`) | Tests, docs and lineage come for free, and it's in most DE job ads |
+| Football models | `socceraction` (VAEP, xT), scikit-learn (own xG) | The standard libraries |
+| Orchestration | Dagster | Asset-based, with checks and a UI worth showing in screenshots |
+| Serving | Postgres on Supabase | I already know it; the app only reads finished marts |
+| App | Next.js 16, shadcn/ui (via MCP), Recharts, custom SVG pitch | |
+| Static charts | `mplsoccer` | For the write-up |
+| CV | `ultralytics` YOLO, `supervision` (ByteTrack), OpenCV | |
+| Deploy | Vercel (app), GitHub Actions (CI, scheduled pipeline run) | |
+
+## Repo layout
+
+```
+football-data-platform/
+├── CLAUDE.md, SPEC.md, README.md
+├── pipeline/        Python: loaders, Dagster definitions, xG model
+│   └── dbt/         dbt project (staging, intermediate, marts)
+├── cv/              detection, tracking, team split, homography, export
+├── app/             Next.js app
+├── analysis/        notebooks and mplsoccer figures for the write-up
+└── data/            gitignored: raw downloads, Parquet, DuckDB file
+```
+
+## Data sources
+
+| Source | What it gives | Use | Check before using |
+|---|---|---|---|
+| [StatsBomb open data](https://github.com/statsbomb/open-data) | Event data for several full competitions, 360 freeze-frames for some | Main event data: xG, xT, VAEP, player profiles | Licence terms and attribution format |
+| [SkillCorner open data](https://github.com/SkillCorner/opendata) | Broadcast tracking data for a small set of matches | Tracking features, pitch control, target format for CV output | Checked 1 Dec: 20 A-League 2024/25 matches at 10 fps, MIT licence |
+| [Metrica sample data](https://github.com/metrica-sports/sample-data) | A few anonymised matches with events and tracking | Second tracking provider, proves the format work | |
+| [SoccerNet](https://www.soccer-net.org/) tracking | Labelled video clips | Measuring the CV pipeline's accuracy | Requires signing their NDA |
+| Our own footage | Phone video of an amateur match | CV demo, Veo-style single camera | Ask the players before publishing |
+
+## Data model (marts)
+
+| Table | Grain | Notes |
+|---|---|---|
+| `dim_competition`, `dim_match`, `dim_team`, `dim_player` | one row per entity | Provider IDs mapped to our own keys |
+| `fct_events` | one row per event | kloppy's standard event types and our pitch coordinates |
+| `fct_shots` | one row per shot | Our xG next to StatsBomb's xG |
+| `fct_actions_valued` | one row per action | VAEP and xT values |
+| `fct_player_match` | player × match | Minutes, per-90 stats, xG, xA, VAEP |
+| `fct_player_season` | player × competition-season | Percentiles within position group |
+| `player_similarity` | player × player (top 20) | Cosine similarity on standardised per-90 features |
+| `fct_tracking_frames` | frame × player | Partitioned Parquet, stays out of Postgres |
+| `fct_physical_match` | player × match | Distance, sprints, top speed from tracking |
+| `pipeline_runs`, `dq_results` | one row per run or check | Feeds the app's pipeline status page |
+
+## Football models
+
+- xG: logistic regression first, then gradient boosting, trained on StatsBomb shots (distance, angle, body part, shot type, and 360 freeze-frame features where present). Report log loss, Brier score and a calibration plot against StatsBomb's own xG, and say where mine is worse.
+- xT and VAEP: via `socceraction`, trained on StatsBomb events.
+- Similarity: per-90 features, standardised within position, cosine similarity. Show which features drive each match so scouts can see why two players count as similar.
+- Tracking metrics: distance, high-speed running and sprints. Add pitch control for one featured match if time allows.
+
+## The app
+
+Design direction: calm, dense with data, premium, like the scouting tools clubs pay for. No neon, gradients or betting-site styling.
+
+| Page | Contents |
+|---|---|
+| Player search | Filter by competition, position, age, minutes and any metric; sortable table; quick compare. Visual reference: the Dribbble shot below |
+| Player profile | Percentile radar, shot map, pass and carry maps, VAEP over time, similar players |
+| Compare | Two or three players side by side |
+| Match | Shot map, xG timeline, and a tracking replay with pitch control for matches with tracking data |
+| CV lab | Original video next to the 2D reconstruction, with accuracy numbers and known failure cases |
+| Pipeline | Last runs, row counts, data-quality results, lineage screenshot. This page is for data engineering recruiters |
+
+### Design references
+
+- Primary visual reference: [Football scouting search results](https://dribbble.com/shots/21653300-Football-scouting-search-results) (piotrkadesign on Dribbble). Same designer: [Football Academies search with map](https://dribbble.com/shots/23967557-Football-Academies-Search-page-w-map) and the Football Manager redesigns.
+- Functional reference: [Hudl StatsBomb platform](https://www.hudl.com/products/statsbomb/platform).
+- Base code: [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter), with components and blocks from the shadcn MCP.
+- [ ] Save screenshots of the Dribbble shots in `app/design-refs/` (I couldn't load them automatically)
+
+## CV pipeline
+
+1. Detection: YOLO fine-tuned for players, goalkeepers, referees and the ball. Training runs on free Colab or Kaggle GPUs; inference runs on the Mac.
+2. Tracking: ByteTrack via `supervision`. Keep IDs stable through occlusions where possible and log ID switches.
+3. Teams: cluster shirt colours from player crops. Detect referees separately.
+4. Pitch mapping: detect pitch keypoints or lines and fit a homography for each frame, or for each segment with a fixed camera.
+5. Export: write tracking data in a format kloppy can read and load it through the normal pipeline.
+6. Evaluation: HOTA and MOTA with TrackEval on SoccerNet clips. Publish the numbers and the failure cases.
+
+Footage: film one amateur or 5-a-side match from a high, fixed position, landscape, at 1080p and 30 fps or better, with the whole pitch in view if possible.
+
+## Checklist
+
+### Weeks 1-2 (1-14 Dec): platform foundation
+- [x] Repo, `uv` project, pre-commit, GitHub Actions CI
+- [x] Download StatsBomb open data; loader via kloppy to raw Parquet
+- [x] SkillCorner and Metrica loaders to the same raw format
+- [x] dbt project: sources, staging models, `dim_*` tables
+- [x] `fct_events`, `fct_shots`, `fct_player_match`
+- [ ] dbt tests: unique and not-null keys, accepted values, row counts per match
+- [ ] Dagster assets for loaders and dbt, a daily schedule, retries, asset checks
+- [ ] Own xG model, evaluation notebook, scores written back to `fct_shots`
+- [ ] VAEP and xT via socceraction into `fct_actions_valued`
+- [ ] `fct_player_season` with percentiles, and `player_similarity`
+
+### Week 3 (15-21 Dec): app
+- [ ] Next.js app from the starter; shadcn MCP connected; design-taste-frontend loaded
+- [ ] Marts published to Supabase Postgres
+- [ ] Player search page
+- [ ] Player profile page (radar, shot map, pass map, similar players)
+- [ ] Compare page
+- [ ] Pipeline status page
+- [ ] Deployed on Vercel, with a provider credit in the footer
+
+### Weeks 4-5 (22 Dec to 4 Jan): CV pipeline
+- [ ] Film one match (ask the players first)
+- [ ] SoccerNet NDA signed and tracking data downloaded
+- [ ] Detection fine-tuned and evaluated
+- [ ] Tracking and team split
+- [ ] Homography to pitch coordinates
+- [ ] Export to the kloppy-readable format
+
+### Week 6 (5-14 Jan): connect and measure
+- [ ] CV output loaded through Dagster as a fourth provider
+- [ ] `fct_physical_match` for the filmed match
+- [ ] Match page with tracking replay
+- [ ] CV lab page
+- [ ] TrackEval numbers on SoccerNet, plus a failure-case gallery
+- [ ] 14 Jan: CV work stops here
+
+### Week 7 (15-22 Jan): publish and apply
+- [ ] StatsBomb licence: put the StatsBomb logo wherever their data appears (app footer, write-up, figures). The licence asks for the logo, so a text credit isn't enough
+- [ ] StatsBomb licence: decide whether the trimmed match in `pipeline/tests/fixtures/statsbomb/` can stay in a public repo, or make the tests download it
+- [ ] StatsBomb licence: make sure the app shows derived stats and no raw event rows, since the licence forbids passing the data on
+- [ ] Register at statsbomb.com/resource-centre, as the licence asks
+- [ ] README with architecture diagram, run instructions and design decisions (run humanizer)
+- [ ] Write-up: the full story plus one scouting example for a Superliga-style need (run humanizer)
+- [ ] Demo video, 60 to 90 seconds
+- [ ] LinkedIn post (run humanizer)
+- [ ] Add the project to the CV (it replaces Submanagr) and update LinkedIn
+- [ ] Messages to club analysts, Veo and Better Collective, each with the link
+
+## Definition of done
+
+- A fresh clone runs end to end from a single command, documented in the README.
+- All dbt tests and Dagster checks pass in CI.
+- The app is live, loads fast and works on a laptop screen and a phone.
+- Every number in the write-up comes from the pipeline, and each model's known weak spots are written down.
+- Data providers are credited everywhere their data appears.
+
+## Open questions
+
+- Project name and domain
+- Which amateur match to film, and when
+- Whether pitch control makes it in, or moves to after the move

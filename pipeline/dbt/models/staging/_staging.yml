@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_competitions
+    description: Competition-seasons as each provider lists them, with our keys.
+    columns:
+      - name: competition_season_key
+        data_tests: [unique, not_null]
+
+  - name: stg_matches
+    description: Matches with our keys. Pitch size defaults to 105 x 68 where the provider gives none.
+    columns:
+      - name: match_key
+        data_tests: [unique, not_null]
+
+  - name: stg_periods
+    description: Match periods with their duration and their offset from kick-off.
+
+  - name: stg_lineups
+    description: Squad players per match. display_name prefers the provider's short name.
+
+  - name: stg_player_positions
+    description: On-pitch spells, one row per spell in one position.
+
+  - name: stg_events
+    description: >
+      Events in our pitch coordinates (metres, origin bottom-left, the acting team
+      attacking left to right). Keyed by event_key; event_id repeats when kloppy
+      splits a provider event in two (a foul with a card).
+    columns:
+      - name: event_key
+        data_tests: [unique, not_null]
+
+  - name: stg_freeze_frames
+    description: Freeze-frame player positions in our pitch coordinates, exact duplicates removed.
+
+  - name: stg_tracking_frames
+    description: Tracking frames in our pitch coordinates (home team attacking left to right).
+
+  - name: stg_tracking_players
+    description: Tracked players per frame in our pitch coordinates.

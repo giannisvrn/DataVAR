@@ -1,0 +1,105 @@
+version: 2
+
+models:
+  - name: dim_competition
+    description: One row per competition-season that has at least one loaded match.
+    columns:
+      - name: competition_season_key
+        description: "Our key: provider:competition_id/season_id."
+        data_tests: [unique, not_null]
+      - name: label
+        description: Display name, e.g. "UEFA Euro 2024".
+
+  - name: dim_match
+    description: One row per match.
+    columns:
+      - name: match_key
+        description: "Our key: provider:match_id."
+        data_tests: [unique, not_null]
+      - name: competition_season_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_competition')
+                field: competition_season_key
+      - name: home_team_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_key
+      - name: duration_minutes
+        description: Length of the match without a penalty shootout.
+
+  - name: dim_team
+    description: One row per provider team, named as in its latest match.
+    columns:
+      - name: team_key
+        description: "Our key: provider:team_id."
+        data_tests: [unique, not_null]
+
+  - name: dim_player
+    description: >
+      One row per provider player. display_name and latest_team_key come from
+      the player's latest match; primary_position is where they played most
+      minutes. birth_date is only available from SkillCorner, country_name only
+      from StatsBomb.
+    columns:
+      - name: player_key
+        description: "Our key: provider:player_id."
+        data_tests: [unique, not_null]
+      - name: display_name
+        data_tests: [not_null]
+      - name: latest_team_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_team')
+                field: team_key
+
+  - name: fct_events
+    description: >
+      One row per event in our pitch coordinates (metres, origin bottom-left, the
+      acting team attacking left to right). is_progressive marks completed
+      passes and carries from beyond the defensive 40% that end at least 10 m
+      closer to the goal centre or in the penalty area (corners and throw-ins
+      excluded). Pass flags, possession and tackles are StatsBomb only.
+    columns:
+      - name: event_key
+        data_tests: [unique, not_null]
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_match')
+                field: match_key
+
+  - name: fct_shots
+    description: >
+      One row per shot, without own goals or penalty shootouts. Freeze-frame
+      columns describe opponents between the ball and the goal; the keeper is
+      the opponent nearest the goal centre. provider_xg is StatsBomb's xG.
+    columns:
+      - name: shot_key
+        data_tests: [unique, not_null]
+      - name: provider_xg
+        description: StatsBomb's xG. Null for providers without xG.
+      - name: assister_player_key
+        description: Player whose pass set up the shot (StatsBomb key pass link).
+
+  - name: fct_player_match
+    description: >
+      One row per player per match they played in. Event stats are null where
+      the match has no event data. xG and xA are StatsBomb's for now. Per-90
+      columns are only filled for 30+ minutes.
+    columns:
+      - name: player_match_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key

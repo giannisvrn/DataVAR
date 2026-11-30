@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw Parquet written by the loaders in football_pipeline.loaders, one folder
+      per provider. Each table here reads that table across every provider. The
+      contract (columns, types, conventions) lives in football_pipeline/raw.py.
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var("FDP_DATA_DIR") }}/raw/*/{name}/*.parquet',
+        union_by_name = true, hive_partitioning = false)
+    tables:
+      - name: competitions
+        description: One row per provider competition-season.
+      - name: matches
+        description: One row per match.
+      - name: periods
+        description: One row per match period, with its duration.
+      - name: lineups
+        description: One row per squad player per match.
+      - name: player_positions
+        description: One row per spell a player spends on the pitch in one position.
+      - name: events
+        description: One row per kloppy event. Key is (provider, match_id, event_index).
+      - name: freeze_frames
+        description: Player positions at the moment of an event (StatsBomb shots and 360).
+      - name: tracking_frames
+        description: One row per tracking frame (ball and game state).
+      - name: tracking_players
+        description: One row per tracked player per frame.

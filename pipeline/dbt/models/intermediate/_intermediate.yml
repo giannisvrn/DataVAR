@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: int_player_spells
+    description: >
+      On-pitch spells with their length in minutes. Penalty shootouts are not
+      counted. For Metrica, spells come from when a player is tracked.
+
+  - name: int_player_match_minutes
+    description: One row per squad player per match, with minutes played and main position.

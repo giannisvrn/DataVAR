@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Type check
+        run: uv run mypy
+
+      - name: Tests
+        run: uv run pytest -m "not network"
+
+  dbt:
+    # Loads a small slice of real open data, then builds and tests every dbt model.
+    runs-on: ubuntu-latest
+    needs: python
+    env:
+      FDP_DATA_DIR: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: data/downloads
+          key: open-data-v1
+
+      - name: Load a sample of each provider
+        run: |
+          uv run fdp load statsbomb -s 55:282 --limit 3 --workers 2
+          uv run fdp load metrica -g 3
+          uv run fdp load skillcorner -m 2017461
+
+      - name: dbt build
+        run: uv run fdp dbt build
