@@ -50,8 +50,9 @@ models:
         description: Length of the match without a penalty shootout.
         data_tests:
           - not_null
+          # The 2022 World Cup final ran 141 minutes before its shootout.
           - in_range:
-              arguments: {min_value: 85, max_value: 140}
+              arguments: {min_value: 85, max_value: 150}
       - name: home_score
         data_tests:
           - in_range:
@@ -159,9 +160,12 @@ models:
 
   - name: fct_shots
     description: >
-      One row per shot, without own goals or penalty shootouts. Freeze-frame
-      columns describe opponents between the ball and the goal; the keeper is
-      the opponent nearest the goal centre. provider_xg is StatsBomb's xG.
+      One row per shot, without own goals or penalty shootouts. xg is our model
+      (gradient boosting, see football_pipeline/xg.py), xg_logistic the
+      logistic baseline, provider_xg StatsBomb's. StatsBomb shots are scored out
+      of fold (is_xg_out_of_fold), so their xg can be compared with
+      provider_xg. Freeze-frame columns describe opponents between the ball and
+      the goal; the keeper is the opponent nearest the goal centre.
     columns:
       - name: shot_key
         data_tests: [unique, not_null]
@@ -173,6 +177,10 @@ models:
                 max_rows: 70
                 match_filter: has_event_data
       - name: player_key
+        data_tests: [not_null]
+      - name: is_penalty
+        data_tests: [not_null]
+      - name: is_goal
         data_tests: [not_null]
       - name: result
         data_tests:
@@ -195,6 +203,17 @@ models:
         data_tests:
           - in_range:
               arguments: {min_value: 0, max_value: 3.1416}
+      - name: xg
+        description: Our xG.
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 1}
+      - name: xg_logistic
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 1}
       - name: provider_xg
         description: StatsBomb's xG. Null for providers without xG.
         data_tests:
@@ -206,7 +225,8 @@ models:
   - name: fct_player_match
     description: >
       One row per player per match they played in. Event stats are null where
-      the match has no event data. xG and xA are StatsBomb's for now. Per-90
+      the match has no event data. xg, npxg and xa are our model's;
+      provider_xg, provider_npxg and provider_xa are StatsBomb's. Per-90
       columns are only filled for 30+ minutes.
     columns:
       - name: player_match_key
@@ -222,9 +242,17 @@ models:
         data_tests:
           - not_null
           - in_range:
-              arguments: {min_value: 0, max_value: 140}
+              arguments: {min_value: 0, max_value: 150}
       - name: position_group
         data_tests:
           - accepted_values:
               arguments:
                 values: [Goalkeeper, Defender, Midfielder, Attacker]
+
+  - name: shot_xg
+    description: >
+      Our xG per shot, from the dbt Python model that trains football_pipeline.xg
+      on every build. Saves the final models to data/models/.
+    columns:
+      - name: shot_key
+        data_tests: [unique, not_null]

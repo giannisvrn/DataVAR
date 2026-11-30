@@ -58,8 +58,10 @@ shot_stats as (
         count(*) filter (where is_goal) as goals,
         count(*) filter (where is_goal and is_penalty) as penalty_goals,
         count(*) filter (where is_goal and not is_penalty) as non_penalty_goals,
-        sum(provider_xg) as xg,
-        sum(provider_xg) filter (where not is_penalty) as npxg
+        sum(xg) as xg,
+        sum(xg) filter (where not is_penalty) as npxg,
+        sum(provider_xg) as provider_xg,
+        sum(provider_xg) filter (where not is_penalty) as provider_npxg
     from {{ ref('fct_shots') }}
     group by match_key, player_key
 ),
@@ -71,7 +73,8 @@ assist_stats as (
         assister_player_key as player_key,
         count(*) as key_passes,
         count(*) filter (where is_goal) as assists,
-        sum(provider_xg) as xa
+        sum(xg) as xa,
+        sum(provider_xg) as provider_xa
     from {{ ref('fct_shots') }}
     where assister_player_key is not null
     group by match_key, assister_player_key
@@ -110,10 +113,16 @@ joined as (
         {% for c in ['key_passes', 'assists'] %}
         case when m.has_event_data then coalesce(a.{{ c }}, 0) end as {{ c }},
         {% endfor %}
-        -- Provider xG (StatsBomb). Our own xG joins in once the model exists.
-        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(s.xg, 0) end as xg,
-        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(s.npxg, 0) end as npxg,
-        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(a.xa, 0) end as xa
+        -- Our xG (football_pipeline.xg), and StatsBomb's where the provider has it.
+        case when m.has_event_data then coalesce(s.xg, 0) end as xg,
+        case when m.has_event_data then coalesce(s.npxg, 0) end as npxg,
+        case when m.has_event_data then coalesce(a.xa, 0) end as xa,
+        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(s.provider_xg, 0) end
+            as provider_xg,
+        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(s.provider_npxg, 0) end
+            as provider_npxg,
+        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(a.provider_xa, 0) end
+            as provider_xa
     from players as p
     inner join matches as m on p.match_key = m.match_key
     left join event_stats as e on p.match_key = e.match_key and p.player_key = e.player_key
