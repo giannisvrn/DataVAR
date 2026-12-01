@@ -136,9 +136,9 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] `fct_player_season` with percentiles, and `player_similarity`
 
 ### Week 3 (15-21 Dec): app
-- [ ] Next.js app from the starter; shadcn MCP connected; design-taste-frontend loaded
+- [x] Next.js app from the starter; shadcn MCP connected; design-taste-frontend loaded
 - [ ] Marts published to Supabase Postgres
-- [ ] Player search page
+- [x] Player search page
 - [ ] Player profile page (radar, shot map, pass map, similar players)
 - [ ] Compare page
 - [ ] Pipeline status page
