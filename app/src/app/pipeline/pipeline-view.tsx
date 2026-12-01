@@ -65,8 +65,10 @@ function nextDaily(cron: string | undefined, tz: string, now: Date): { label: st
 }
 
 export async function PipelineView() {
+  // Request time, never build time: the status changes after every run, and
+  // "time ago" and "next run" depend on the current time.
+  await connection();
   if (!(await hasStatus())) return <NoHistory />;
-  await connection(); // "time ago" and "next run" depend on the request time
   const now = new Date();
 
   const [runs, rowCounts, lineage, info] = await Promise.all([getRuns(), getRowCounts(), getLineage(), getInfo()]);

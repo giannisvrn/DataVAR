@@ -48,7 +48,7 @@ Our CV pipeline ──────┘    (one format)            staging → mar
 ## Repo layout
 
 ```
-football-data-platform/
+DataVAR/
 ├── CLAUDE.md, SPEC.md, README.md
 ├── pipeline/        Python: loaders, Dagster definitions, xG model
 │   └── dbt/         dbt project (staging, intermediate, marts)
