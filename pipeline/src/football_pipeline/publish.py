@@ -7,6 +7,7 @@ set of tables into the Postgres schema `app`:
   slug and accent-free search text worked out here, so the app needs no
   DuckDB-only functions.
 - competitions, similar_players, shots (non-penalty), player_matches, zones.
+- matches, match_shots, match_players, physical, replay_clips: the match pages.
 - pipeline_runs, dq_results, table_row_counts, lineage_nodes, lineage_edges,
   pipeline_info: the ops schema, when it exists.
 
@@ -31,6 +32,7 @@ STAGING = "app_staging"
 
 SLUG = "regexp_replace({col}, '[^a-zA-Z0-9]+', '-', 'g')"
 SEARCH = "lower(strip_accents({col}))"
+TEAMS = "coalesce(m.home_team_name, '') || ' ' || coalesce(m.away_team_name, '')"
 
 
 def _cast_counts(con: duckdb.DuckDBPyConnection, table: str, alias: str) -> str:
@@ -110,6 +112,87 @@ def app_queries(con: duckdb.DuckDBPyConnection) -> dict[str, str]:
                    prog_dx, prog_dy, share_of_actions
             from marts.fct_player_season_zones
         """,
+        "matches": f"""
+            select
+                {SLUG.format(col="m.match_key")} as slug,
+                m.match_key, m.provider, m.competition_season_key, c.label as competition,
+                m.match_date, m.kick_off, m.label,
+                m.home_team_name as home_team, m.away_team_name as away_team,
+                m.home_score::integer as home_score, m.away_score::integer as away_score,
+                m.competition_stage as stage, m.stadium_name as stadium, m.referee_name as referee,
+                m.went_to_extra_time, m.had_penalty_shootout,
+                m.has_event_data, m.has_360, m.has_tracking,
+                m.pitch_length_m, m.pitch_width_m,
+                x.home_xg, x.away_xg,
+                {SEARCH.format(col=TEAMS)} as teams_search,
+                (select count(*) from marts.fct_replay_clips r
+                 where r.match_key = m.match_key)::integer as replay_clips
+            from marts.dim_match m
+            join marts.dim_competition c using (competition_season_key)
+            left join (
+                select s.match_key,
+                       sum(s.xg) filter (where s.team_key = dm.home_team_key) as home_xg,
+                       sum(s.xg) filter (where s.team_key = dm.away_team_key) as away_xg
+                from marts.fct_shots s
+                join marts.dim_match dm using (match_key)
+                group by s.match_key
+            ) x on x.match_key = m.match_key
+        """,
+        "match_shots": f"""
+            select
+                s.match_key,
+                case when s.team_key = m.home_team_key then 'home' else 'away' end as side,
+                p.display_name as player,
+                {SLUG.format(col="f.player_season_key")} as player_slug,
+                s.period_id::integer as period, s.match_minute as minute,
+                s.x, s.y, s.xg, s.is_goal, s.is_penalty, s.result, s.body_part_type as body_part
+            from marts.fct_shots s
+            join marts.dim_match m using (match_key)
+            left join marts.dim_player p on p.player_key = s.player_key
+            left join marts.fct_player_season f
+                on f.player_key = s.player_key
+                and f.competition_season_key = m.competition_season_key
+        """,
+        "match_players": f"""
+            select
+                pm.match_key,
+                case when pm.team_key = m.home_team_key then 'home' else 'away' end as side,
+                p.display_name as player,
+                {SLUG.format(col="f.player_season_key")} as player_slug,
+                pm.position, pm.is_starter, pm.minutes_played as minutes,
+                pm.vaep, pm.offensive_vaep, pm.defensive_vaep,
+                pm.goals::integer as goals, pm.xg, pm.xa,
+                pm.shots::integer as shots, pm.key_passes::integer as key_passes,
+                pm.progressive_passes::integer as progressive_passes,
+                pm.progressive_carries::integer as progressive_carries
+            from marts.fct_player_match pm
+            join marts.dim_match m using (match_key)
+            left join marts.dim_player p on p.player_key = pm.player_key
+            left join marts.fct_player_season f
+                on f.player_key = pm.player_key
+                and f.competition_season_key = m.competition_season_key
+            where pm.has_event_data
+        """,
+        "physical": """
+            select
+                ph.match_key,
+                case when ph.team_key = m.home_team_key then 'home' else 'away' end as side,
+                coalesce(l.display_name, l.player_name, p.display_name) as player,
+                l.jersey_no::integer as jersey_no,
+                ph.minutes_tracked, ph.distance_m, ph.hsr_distance_m, ph.sprint_distance_m,
+                ph.sprints::integer as sprints, ph.top_speed_kmh, ph.distance_per90_m
+            from marts.fct_physical_match ph
+            join marts.dim_match m using (match_key)
+            left join marts.dim_player p on p.player_key = ph.player_key
+            left join staging.stg_lineups l
+                on l.match_key = ph.match_key and l.player_key = ph.player_key
+        """,
+        "replay_clips": """
+            select match_key, clip_no::integer as clip_no, period_id::integer as period,
+                   entry_s, start_s, attacking, hz::integer as hz, samples,
+                   payload::varchar as payload
+            from marts.fct_replay_clips
+        """,
     }
     has_ops = con.execute(
         "select count(*) from information_schema.tables where table_schema = 'ops'"
@@ -135,6 +218,12 @@ INDEXES = [
     "create index on {s}.shots (player_key, competition_season_key)",
     "create index on {s}.player_matches (player_key, competition_season_key)",
     "create index on {s}.zones (player_season_key)",
+    "create unique index on {s}.matches (slug)",
+    "create index on {s}.matches (match_date)",
+    "create index on {s}.match_shots (match_key)",
+    "create index on {s}.match_players (match_key)",
+    "create index on {s}.physical (match_key)",
+    "create unique index on {s}.replay_clips (match_key, clip_no)",
 ]
 OPS_INDEXES = ["create index on {s}.dq_results (run_id)"]
 

@@ -81,7 +81,8 @@ DataVAR/
 | `fct_player_season_zones` | player-season × pass or carry × zone | Where passes and carries start on a 6 × 5 grid, with the average progressive direction. Feeds the app's pass and carry maps |
 | `player_similarity` | player × player (top 20) | Cosine similarity on standardised per-90 features |
 | `fct_tracking_frames` | frame × player | Partitioned Parquet, stays out of Postgres |
-| `fct_physical_match` | player × match | Distance, sprints, top speed from tracking |
+| `fct_physical_match` | player × match | Distance, high-speed running, sprints, top speed from tracking |
+| `fct_replay_clips` | clip | Key moments cut from tracking as JSON, for the replay on the match page |
 | `ops.pipeline_runs`, `ops.dq_results` | one row per run, one per check in a run | Copied from Dagster's run history by `fdp status sync` and by sensors after every run. Feeds the app's pipeline status page |
 | `ops.table_row_counts`, `ops.lineage_nodes`, `ops.lineage_edges` | table × run, asset, dependency | Row counts after each run and the current asset graph, for the same page |
 
@@ -164,7 +165,10 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 ### Week 6 (5-14 Jan): connect and measure
 - [ ] CV output loaded through Dagster as a fourth provider
 - [ ] `fct_physical_match` for the filmed match
-- [ ] Match page with tracking replay
+- [x] `fct_physical_match` for the SkillCorner and Metrica matches: distance, high-speed running, sprints and top speed per player, from tracking resampled to 5 Hz. Glitch steps above 10 m/s dropped, sprints counted with hysteresis, top speed held for a second. Per 90 is per tracked minute: SkillCorner's broadcast tracking covers about three quarters of a match
+- [x] Replay clips: up to 8 key moments per tracked match (the ball entering a box), 15 seconds at 5 Hz each, packed as JSON (`fct_replay_clips`, 183 clips, 4.6 MB). A test checks every track has one position per sample
+- [x] Match pages: a match list, and per match the score, xG timeline, shot map and top players by VAEP; tracking replay and physical stats where tracking exists
+- [ ] Match page with tracking replay for the filmed match
 - [ ] CV lab page
 - [ ] TrackEval numbers on SoccerNet, plus a failure-case gallery
 - [ ] 14 Jan: CV work stops here

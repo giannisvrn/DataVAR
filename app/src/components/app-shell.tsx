@@ -7,7 +7,7 @@ const NAV = [
   { href: "/players", label: "Players", icon: Users, ready: true },
   { href: "/compare", label: "Compare", icon: Columns2, ready: true },
   { href: "/xg", label: "xG playground", icon: Crosshair, ready: true },
-  { href: "/matches", label: "Matches", icon: CalendarDays, ready: false },
+  { href: "/matches", label: "Matches", icon: CalendarDays, ready: true },
   { href: "/cv-lab", label: "CV lab", icon: Video, ready: false },
   { href: "/pipeline", label: "Pipeline", icon: Activity, ready: true },
 ] as const;

@@ -397,6 +397,63 @@ models:
           - in_range:
               arguments: {min_value: 0, max_value: 1}
 
+  - name: fct_physical_match
+    description: >
+      Physical output per player per match from tracking (SkillCorner and
+      Metrica), on positions resampled to 5 Hz. High-speed running is above
+      5.5 m/s, a sprint is an effort with at least one second above 7 m/s, and
+      top speed is the fastest speed held for a second. minutes_tracked counts
+      only the frames the provider tracked: SkillCorner's broadcast tracking
+      covers about three quarters of a match, so compare players per 90.
+    columns:
+      - name: player_match_key
+        data_tests: [unique, not_null]
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_match')
+                field: match_key
+      - name: minutes_tracked
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 130}
+      - name: top_speed_kmh
+        description: Bounded by the 10 m/s glitch cap in int_tracking_players_5hz.
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 36.01}
+      - name: distance_per90_m
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 16000}
+
+  - name: fct_replay_clips
+    description: >
+      Replay clips for the app: 10 seconds before the ball enters a penalty
+      box to 5 seconds after, at 5 Hz, up to 8 per tracked match. payload is
+      JSON with the ball track and one track per player on the same grid.
+    columns:
+      - name: clip_key
+        data_tests: [unique, not_null]
+      - name: match_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_match')
+                field: match_key
+      - name: attacking
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [home, away]
+      - name: samples
+        data_tests:
+          - in_range:
+              arguments: {min_value: 10, max_value: 76}
+
   - name: player_similarity
     description: >
       For each player-season with 900+ minutes, the 20 most similar

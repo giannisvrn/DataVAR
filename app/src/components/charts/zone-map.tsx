@@ -13,7 +13,7 @@ const ZH = W / NY;
 const BAND = ["defensive third", "defensive third", "middle third", "middle third", "final third", "final third"];
 const LANE = ["right channel", "right half-space", "centre", "left half-space", "left channel"];
 
-function PitchLines() {
+export function PitchLines() {
   const line = { fill: "none", stroke: "var(--pitch-line)", strokeWidth: 0.3 } as const;
   const boxW = 40.32;
   const sixW = 18.32;
