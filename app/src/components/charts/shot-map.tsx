@@ -1,10 +1,12 @@
 import type { Shot } from "@/lib/profile";
 import { ChartTooltip } from "./chart-tooltip";
 
-// Half pitch, attacking upwards. Data is metres on 105 x 68 with the goal at x = 105.
+// Half pitch, attacking upwards. Data is metres on 105 x 68 with the goal at x = 105
+// and y pointing up from the attacking team's right touchline, so y = 0 is drawn
+// on the right.
 const W = 68;
 const D = 52.5;
-const sx = (s: Shot) => s.y;
+const sx = (s: Shot) => W - s.y;
 const sy = (s: Shot) => 105 - s.x;
 
 const RESULT: Record<string, string> = {

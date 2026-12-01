@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Pizza } from "@/components/charts/pizza";
 import { ShotMap } from "@/components/charts/shot-map";
 import { VaepByMatch } from "@/components/charts/vaep-by-match";
+import { ZoneMap } from "@/components/charts/zone-map";
 import { cn } from "@/lib/cn";
 import {
   GROUP_COLOR,
@@ -15,7 +16,7 @@ import {
   positionShort,
   type MetricKey,
 } from "@/lib/metrics";
-import { getMatches, getPlayerSeason, getSeasons, getShots, getSimilar, type PlayerSeason } from "@/lib/profile";
+import { getMatches, getPlayerSeason, getSeasons, getShots, getSimilar, getZones, type PlayerSeason, type Zone } from "@/lib/profile";
 
 const nf = new Intl.NumberFormat("en-GB");
 
@@ -33,11 +34,12 @@ export async function Profile({ params }: { params: PageProps<"/players/[slug]">
   const p = await getPlayerSeason(slug);
   if (!p) notFound();
 
-  const [seasons, shots, matches, similar] = await Promise.all([
+  const [seasons, shots, matches, similar, zones] = await Promise.all([
     getSeasons(p.player_key),
     getShots(p.player_key, p.competition_season_key),
     getMatches(p.player_key, p.competition_season_key),
     getSimilar(p.player_season_key),
+    getZones(p.player_season_key),
   ]);
 
   const template = TEMPLATES[p.position] ?? TEMPLATES["Central midfield"];
@@ -102,54 +104,110 @@ export async function Profile({ params }: { params: PageProps<"/players/[slug]">
               <p className="py-10 text-center text-sm text-ink-3">No non-penalty shots this season.</p>
             )}
           </Card>
+          {matches.length > 1 && (
+            <Card title="VAEP by match" sub={`${matches.length} matches, ${p.competition}`}>
+              <VaepByMatch matches={matches} />
+            </Card>
+          )}
 
-          <Card title="Similar players" sub="Same position, closest per-90 profile">
-            {similar.length ? (
-              <ul className="-my-1">
-                {similar.map((s) => (
-                  <li key={s.slug} className="border-b border-line last:border-0">
-                    <Link
-                      href={`/players/${s.slug}`}
-                      className="-mx-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 rounded px-2 py-2.5 transition-colors duration-150 hover:bg-surface-2"
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium">{s.name}</span>
-                        <span className="block truncate text-xs text-ink-3">
-                          {s.team ?? "Unknown team"} · {s.competition}
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-2 self-start pt-0.5">
-                        <span className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ring-inset" aria-hidden>
-                          <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(0, s.similarity) * 100}%` }} />
-                        </span>
-                        <span className="font-display tnum text-[17px] font-semibold text-accent-text" title="Cosine similarity, 1 is identical">
-                          {s.similarity.toFixed(2)}
-                        </span>
-                      </span>
-                      <span className="col-span-2 flex flex-wrap gap-1.5" aria-label="Metrics that drive the match">
-                        {s.drivers.map((d) => (
-                          <span key={d.key} className="rounded-sm border border-line bg-surface-2 px-1.5 py-0.5 text-[11.5px] text-ink-2">
-                            {metricLabel(d.key)} <span className="tnum text-ink-3">{Math.round(d.share * 100)}%</span>
-                          </span>
-                        ))}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="py-6 text-center text-sm text-ink-3">
-                Similar players are found for players with percentiles only.
-              </p>
-            )}
-          </Card>
         </div>
       </div>
 
-      {matches.length > 1 && (
-        <Card title="VAEP by match" sub={`${matches.length} matches, ${p.competition}`}>
-          <VaepByMatch matches={matches} />
-        </Card>
+      <Card title="Passes and carries" sub="Where they start, by zone · arrows show the average progressive action from busy zones">
+        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+          <ZonePanel
+            noun="passes"
+            zones={zones.filter((z) => z.action_type === "pass")}
+            stats={[
+              ["Passes per 90", per90(p.passes, p.minutes_played)],
+              ["Completed", p.passes ? `${Math.round((p.passes_completed / p.passes) * 100)}%` : "–"],
+              ["Progressive per 90", per90(p.progressive_passes, p.minutes_played)],
+            ]}
+          />
+          <ZonePanel
+            noun="carries"
+            zones={zones.filter((z) => z.action_type === "carry")}
+            stats={[
+              ["Carries per 90", per90(p.carries, p.minutes_played)],
+              ["Progressive", p.carries ? `${Math.round((p.progressive_carries / p.carries) * 100)}%` : "–"],
+              ["Progressive per 90", per90(p.progressive_carries, p.minutes_played)],
+            ]}
+          />
+        </div>
+        <p className="mt-4 text-xs text-ink-3">
+          Attacking left to right. Shading is the share of the player&apos;s actions that start in each zone. Progressive means it moved the ball at least 10 m closer to goal, or into
+          the box, from the opponent&apos;s 60% of the pitch.
+        </p>
+      </Card>
+
+      <Card title="Similar players" sub="Same position, closest per-90 profile">
+        {similar.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {similar.map((s) => (
+              <li key={s.slug} className="min-w-0">
+                <Link
+                  href={`/players/${s.slug}`}
+                  className="grid h-full grid-cols-[minmax(0,1fr)_auto] content-start gap-x-3 gap-y-2 rounded border border-line px-3 py-3 transition-colors duration-150 hover:border-ink-3 hover:bg-surface-2"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">{s.name}</span>
+                    <span className="block truncate text-xs text-ink-3">{s.team ?? "Unknown team"}</span>
+                    <span className="block truncate text-xs text-ink-3">{s.competition}</span>
+                  </span>
+                  <span className="flex items-center gap-2 self-start pt-0.5">
+                    <span className="h-1.5 w-12 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ring-inset" aria-hidden>
+                      <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.max(0, s.similarity) * 100}%` }} />
+                    </span>
+                    <span className="font-display tnum text-[17px] font-semibold text-accent-text" title="Cosine similarity, 1 is identical">
+                      {s.similarity.toFixed(2)}
+                    </span>
+                  </span>
+                  <span className="col-span-2 flex flex-wrap gap-1.5" aria-label="Metrics that drive the match">
+                    {s.drivers.map((d) => (
+                      <span key={d.key} className="rounded-sm border border-line bg-surface-2 px-1.5 py-0.5 text-[11.5px] text-ink-2">
+                        {metricLabel(d.key)} <span className="tnum text-ink-3">{Math.round(d.share * 100)}%</span>
+                      </span>
+                    ))}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="py-6 text-center text-sm text-ink-3">
+            Similar players are found for players with percentiles only.
+          </p>
+        )}
+      </Card>
+
+    </div>
+  );
+}
+
+function per90(n: number, minutes: number) {
+  return minutes ? ((n * 90) / minutes).toFixed(1) : "–";
+}
+
+function ZonePanel({ noun, zones, stats }: { noun: "passes" | "carries"; zones: Zone[]; stats: [string, string][] }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="caps mb-3 flex items-center gap-2 text-[13px] font-bold text-ink-2">
+        {noun === "passes" ? "Passes" : "Carries"}
+        <span aria-hidden className="h-px flex-1 bg-line" />
+        <span className="font-sans text-[11.5px] font-normal tracking-normal normal-case text-ink-3">Attacking →</span>
+      </h3>
+      <dl className="mb-3 grid grid-cols-3 gap-3">
+        {stats.map(([l, v]) => (
+          <div key={l} className="min-w-0">
+            <dt className="text-xs text-ink-3">{l}</dt>
+            <dd className="font-display tnum text-[22px] leading-tight font-semibold">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {zones.length ? (
+        <ZoneMap zones={zones} noun={noun} />
+      ) : (
+        <p className="py-10 text-center text-sm text-ink-3">No {noun} recorded.</p>
       )}
     </div>
   );

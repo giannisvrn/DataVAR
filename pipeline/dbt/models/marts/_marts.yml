@@ -360,6 +360,43 @@ models:
           - in_range:
               arguments: {min_value: 0, max_value: 100}
 
+  - name: fct_player_season_zones
+    description: >
+      Where a player's passes and carries start, per player-season, on a 6 x 5
+      grid of pitch zones in the attacking direction. prog_dx and prog_dy are
+      the mean vector of progressive actions from the zone, in metres on a
+      105 x 68 pitch. Feeds the pass and carry maps in the app.
+    columns:
+      - name: player_season_zone_key
+        data_tests: [unique, not_null]
+      - name: player_season_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_player_season')
+                field: player_season_key
+      - name: action_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, carry]
+      - name: zone_x
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 5}
+      - name: zone_y
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 0, max_value: 4}
+      - name: share_of_actions
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 1}
+
   - name: player_similarity
     description: >
       For each player-season with 900+ minutes, the 20 most similar

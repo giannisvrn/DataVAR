@@ -28,6 +28,11 @@ export type PlayerSeason = {
   assists: number;
   npxg: number | null;
   xa: number | null;
+  passes: number;
+  passes_completed: number;
+  progressive_passes: number;
+  carries: number;
+  progressive_carries: number;
 } & Record<MetricKey | `${MetricKey}_pct`, number | null>;
 
 export async function getPlayerSeason(slug: string): Promise<PlayerSeason | null> {
@@ -43,6 +48,9 @@ export async function getPlayerSeason(slug: string): Promise<PlayerSeason | null
       f.matches_played, f.matches_started, f.minutes_played,
       f.non_penalty_goals::integer as non_penalty_goals, f.assists::integer as assists,
       f.npxg, f.xa,
+      f.passes::integer as passes, f.passes_completed::integer as passes_completed,
+      f.progressive_passes::integer as progressive_passes,
+      f.carries::integer as carries, f.progressive_carries::integer as progressive_carries,
       ${metricCols}
     from marts.fct_player_season f
     join marts.dim_player p using (player_key)
@@ -172,5 +180,36 @@ export async function getSimilar(playerSeasonKey: string, limit = 8): Promise<Si
     drivers: ([1, 2, 3] as const)
       .map((i) => ({ key: r[`driver_${i}`], share: r[`driver_${i}_share`] }))
       .filter((d): d is { key: string; share: number } => d.key != null && d.share != null),
+  }));
+}
+
+export type Zone = {
+  action_type: "pass" | "carry";
+  zone_x: number;
+  zone_y: number;
+  actions: number;
+  completed: number;
+  progressive: number;
+  prog_dx: number | null;
+  prog_dy: number | null;
+  share_of_actions: number;
+};
+
+/** Where passes and carries start, aggregated by the pipeline (fct_player_season_zones). */
+export async function getZones(playerSeasonKey: string): Promise<Zone[]> {
+  const rows = await query<Zone>(
+    `
+    select action_type, zone_x, zone_y, actions, completed, progressive,
+           prog_dx, prog_dy, share_of_actions
+    from marts.fct_player_season_zones
+    where player_season_key = $key
+    `,
+    { key: playerSeasonKey },
+  );
+  return rows.map((r) => ({
+    ...r,
+    actions: Number(r.actions),
+    completed: Number(r.completed),
+    progressive: Number(r.progressive),
   }));
 }

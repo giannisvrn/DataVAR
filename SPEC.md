@@ -78,6 +78,7 @@ football-data-platform/
 | `fct_actions_valued` | one row per action | VAEP and xT values |
 | `fct_player_match` | player × match | Minutes, per-90 stats, xG, xA, VAEP |
 | `fct_player_season` | player × competition-season | Percentiles within position group |
+| `fct_player_season_zones` | player-season × pass or carry × zone | Where passes and carries start on a 6 × 5 grid, with the average progressive direction. Feeds the app's pass and carry maps |
 | `player_similarity` | player × player (top 20) | Cosine similarity on standardised per-90 features |
 | `fct_tracking_frames` | frame × player | Partitioned Parquet, stays out of Postgres |
 | `fct_physical_match` | player × match | Distance, sprints, top speed from tracking |
@@ -144,7 +145,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [ ] Marts published to Supabase Postgres
 - [ ] Player search page
 - [x] Player profile page: percentile pizza and table, shot map, VAEP by match, similar players, season switcher
-- [ ] Pass and carry maps on the player profile
+- [x] Pass and carry maps on the player profile (zone mart `fct_player_season_zones`, no raw events in the app)
 - [ ] Compare page
 - [ ] Pipeline status page
 - [ ] Deployed on Vercel, with a provider credit in the footer
