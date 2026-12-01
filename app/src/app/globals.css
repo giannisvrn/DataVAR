@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* Floodlight design system. Dark first; light keeps the same structure.
+   Components use these tokens through Tailwind utilities (bg-surface, text-ink-2, ...),
+   never raw hex. See "Design system: Floodlight" in SPEC.md. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #060a12;
+  --surface: #0c121d;
+  --surface-2: #121a28;
+  --line: #1d283a;
+  --ink: #eef3fb;
+  --ink-2: #a1aec4;
+  --ink-3: #8190a8;
+  --accent: #5bc8ff;
+  --accent-ink: #04121f;
+  --accent-soft: #0f2a3d;
+  --accent-text: #7ad4ff;
+  --good: #5ee0a0;
+  --bad: #ff7a7a;
+  /* percentile groups: shooting, creating, carrying, defending */
+  --g1: #5bc8ff;
+  --g2: #c3a6ff;
+  --g3: #ffb45e;
+  --g4: #5ee0a0;
+  --pitch: #0a1424;
+  --pitch-2: #0d182b;
+  --pitch-line: #33445f;
+  --glow: rgb(91 200 255 / 0.14);
+  /* the sidebar stays navy in both themes */
+  --side-bg: #04070d;
+  --side-ink: #a1aec4;
+  --side-hover: #121c2c;
+  --side-line: #141d2c;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9eef5;
+  --surface: #ffffff;
+  --surface-2: #f2f5fa;
+  --line: #d5dde8;
+  --ink: #08111f;
+  --ink-2: #45526a;
+  --ink-3: #5b6880;
+  --accent: #0b6fb8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0eef9;
+  --accent-text: #0b6fb8;
+  --good: #12855a;
+  --bad: #c93c3c;
+  --g1: #0b84d0;
+  --g2: #7b57d6;
+  --g3: #c9700c;
+  --g4: #12935c;
+  --pitch: #dfe7f0;
+  --pitch-2: #e7edf5;
+  --pitch-line: #93a6bd;
+  --glow: rgb(11 111 184 / 0.12);
+  --side-bg: #08111f;
+  --side-ink: #c9d3e3;
+  --side-hover: #18263c;
+  --side-line: #142035;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-g1: var(--g1);
+  --color-g2: var(--g2);
+  --color-g3: var(--g3);
+  --color-g4: var(--g4);
+  --color-pitch: var(--pitch);
+  --color-pitch-2: var(--pitch-2);
+  --color-pitch-line: var(--pitch-line);
+  --color-side: var(--side-bg);
+  --color-side-ink: var(--side-ink);
+  --color-side-hover: var(--side-hover);
+  --color-side-line: var(--side-line);
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+  button,
+  [role="button"],
+  a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  /* condensed capitals used for headings, nav and big figures */
+  .caps {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .floodlight {
+    background:
+      radial-gradient(110% 160% at 88% -30%, var(--glow), transparent 62%),
+      var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

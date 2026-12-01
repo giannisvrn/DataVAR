@@ -101,6 +101,17 @@ football-data-platform/
 | CV lab | Original video next to the 2D reconstruction, with accuracy numbers and known failure cases |
 | Pipeline | Last runs, row counts, data-quality results, lineage screenshot. This page is for data engineering recruiters |
 
+### Design system: Floodlight
+
+Picked on 1 December 2026 from four directions ([comparison page](https://claude.ai/artifact/T81vMQVFHES6WJT56UnqD4)).
+
+- Dark first, with a light theme that keeps the same structure. The look comes from matchday broadcast graphics: names and big numbers in condensed capitals, a shirt-number badge in the player header, a pitch with mown stripes.
+- Type: Barlow Condensed (600 to 700) for headings, player names, navigation and big figures. Barlow for text and tables, with tabular figures wherever numbers line up.
+- Colour: navy-black surfaces (`#060A12` page, `#0C121D` cards) and an ice-blue accent (`#5BC8FF` in dark, `#0B6FB8` in light). Percentile charts use four group colours for shooting, creating, carrying and defending. Green and red mean above and below average and always come with a label.
+- Percentiles: a pizza chart in those four groups, next to a table of per-90 values and percentiles. Distribution strips (the player against the whole position group) are an option for the profile page.
+- Rules: a 4 px spacing grid, Lucide icons at 1.8 px stroke, 4 px corners, text contrast of at least 4.5:1 in both themes, visible keyboard focus, and 150 to 200 ms transitions that switch off with reduced motion.
+- Tokens live in `app/src/app/globals.css`. Components take colours from tokens, never raw hex.
+
 ## CV pipeline
 
 1. Detection: YOLO fine-tuned for players, goalkeepers, referees and the ball. Training runs on free Colab or Kaggle GPUs; inference runs on the Mac.
@@ -127,10 +138,13 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] `fct_player_season` with percentiles, and `player_similarity`
 
 ### Week 3 (15-21 Dec): app
-- [ ] Next.js app
+- [x] Next.js app
+- [x] Floodlight design system in the app: tokens, fonts, light and dark themes, shared components, app shell with provider credits
+- [x] App job back in CI (typecheck, lint, build)
 - [ ] Marts published to Supabase Postgres
 - [ ] Player search page
-- [ ] Player profile page (radar, shot map, pass map, similar players)
+- [x] Player profile page: percentile pizza and table, shot map, VAEP by match, similar players, season switcher
+- [ ] Pass and carry maps on the player profile
 - [ ] Compare page
 - [ ] Pipeline status page
 - [ ] Deployed on Vercel, with a provider credit in the footer
