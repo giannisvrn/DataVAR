@@ -7,6 +7,8 @@ dependencies = ["football-pipeline"]
 [tool.uv]
 package = false
 default-groups = ["dev", "analysis"]
+# pandera 0.17 (pinned by socceraction) uses multimethod.overload, removed in 2.0.
+constraint-dependencies = ["multimethod<2"]
 
 [tool.uv.workspace]
 members = ["pipeline"]
@@ -21,7 +23,7 @@ analysis = [
     "mplsoccer>=1.8.1",
     "nbconvert>=7.17.2",
     "nbformat>=5.11.1",
-    "pandas>=3.1.2",
+    "pandas>=2.2",
 ]
 dev = [
     "dagster-webserver>=1.13.31",

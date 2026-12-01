@@ -11,11 +11,14 @@ dependencies = [
     "duckdb>=2.0.1",
     "httpx>=0.29.0",
     "kloppy>=3.19.1",
-    "pandas>=3.1.2",
+    "pandas>=2.2",
     "polars>=2.2.0",
-    "pyarrow>=26.0.1",
+    # socceraction (VAEP, xT) needs numpy<2; pyarrow 24+ needs numpy 2.
+    "pyarrow>=23,<24",
     "scikit-learn>=1.9.1",
+    "socceraction>=1.5.3",
     "typer>=0.29.3",
+    "xgboost>=2,<3",
 ]
 
 [build-system]

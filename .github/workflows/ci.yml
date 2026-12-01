@@ -61,5 +61,8 @@ jobs:
           uv run fdp load metrica -g 3
           uv run fdp load skillcorner -m 2017461
 
+      - name: Value actions (VAEP, xT)
+        run: uv run fdp value-actions --workers 2
+
       - name: dbt build
         run: uv run fdp dbt build

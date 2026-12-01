@@ -132,6 +132,20 @@ def load_all(force: Force = False) -> None:
         raise typer.Exit(code=1)
 
 
+@app.command("value-actions")
+def value_actions(
+    workers: Workers = CPU_WORKERS,
+    force_spadl: Annotated[
+        bool, typer.Option(help="Re-convert every match to SPADL, not only new ones.")
+    ] = False,
+) -> None:
+    """VAEP and xT for every StatsBomb action → data/derived/action_values/."""
+    from football_pipeline import valuation
+
+    for key, value in valuation.run(force_spadl=force_spadl, workers=workers).items():
+        typer.echo(f"{key}: {value:,}")
+
+
 @app.command(
     "dbt",
     context_settings={"allow_extra_args": True, "ignore_unknown_options": True},

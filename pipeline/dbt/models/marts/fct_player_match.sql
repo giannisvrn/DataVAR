@@ -4,6 +4,7 @@
 {% set per90 = [
     'goals', 'non_penalty_goals', 'shots', 'xg', 'npxg', 'xa', 'key_passes',
     'progressive_passes', 'progressive_carries', 'passes_into_box', 'tackles_interceptions',
+    'vaep', 'offensive_vaep', 'defensive_vaep', 'xt_added',
 ] %}
 
 with players as (
@@ -80,6 +81,20 @@ assist_stats as (
     group by match_key, assister_player_key
 ),
 
+-- VAEP and xT from socceraction (StatsBomb matches only).
+action_stats as (
+    select
+        match_key,
+        player_key,
+        sum(vaep_value) as vaep,
+        sum(offensive_value) as offensive_vaep,
+        sum(defensive_value) as defensive_vaep,
+        coalesce(sum(xt_value), 0) as xt_added
+    from {{ ref('fct_actions_valued') }}
+    where player_key is not null
+    group by match_key, player_key
+),
+
 joined as (
     select
         p.match_key,
@@ -122,12 +137,17 @@ joined as (
         case when m.has_event_data and p.provider = 'statsbomb' then coalesce(s.provider_npxg, 0) end
             as provider_npxg,
         case when m.has_event_data and p.provider = 'statsbomb' then coalesce(a.provider_xa, 0) end
-            as provider_xa
+            as provider_xa,
+        {% for c in ['vaep', 'offensive_vaep', 'defensive_vaep', 'xt_added'] %}
+        case when m.has_event_data and p.provider = 'statsbomb' then coalesce(v.{{ c }}, 0) end
+            as {{ c }},
+        {% endfor %}
     from players as p
     inner join matches as m on p.match_key = m.match_key
     left join event_stats as e on p.match_key = e.match_key and p.player_key = e.player_key
     left join shot_stats as s on p.match_key = s.match_key and p.player_key = s.player_key
     left join assist_stats as a on p.match_key = a.match_key and p.player_key = a.player_key
+    left join action_stats as v on p.match_key = v.match_key and p.player_key = v.player_key
 )
 
 select

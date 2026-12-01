@@ -29,3 +29,14 @@ sources:
         description: One row per tracking frame (ball and game state).
       - name: tracking_players
         description: One row per tracked player per frame.
+
+  - name: derived
+    description: Model outputs written by Python steps outside dbt (football_pipeline).
+    meta:
+      external_location: >-
+        read_parquet('{{ env_var("FDP_DATA_DIR") }}/derived/{name}/*.parquet')
+    tables:
+      - name: action_values
+        description: >
+          VAEP and xT per SPADL action (StatsBomb), written by
+          `fdp value-actions` / the derived/action_values Dagster asset.

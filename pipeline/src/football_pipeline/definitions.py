@@ -29,7 +29,7 @@ from dagster_dbt import (
 )
 from pydantic import Field
 
-from football_pipeline import raw
+from football_pipeline import raw, valuation
 from football_pipeline.loaders import metrica, skillcorner, statsbomb
 from football_pipeline.loaders._common import LoadResult, match_file
 from football_pipeline.paths import DBT_DIR, data_dir, raw_dir
@@ -239,6 +239,33 @@ def _ingest_checks(provider: str) -> list[dg.AssetChecksDefinition]:
 
 
 # --------------------------------------------------------------------------- #
+# Action values (VAEP, xT)
+# --------------------------------------------------------------------------- #
+
+
+class ActionValuesConfig(dg.Config):
+    workers: int = 4
+    force_spadl: bool = False
+
+
+@dg.asset(
+    key=dg.AssetKey(["derived", "action_values"]),
+    group_name="models",
+    kinds={"python", "xgboost", "parquet"},
+    deps=[ingest_statsbomb],
+    retry_policy=dg.RetryPolicy(max_retries=1, delay=60),
+    description=(
+        "VAEP and xT for every StatsBomb action, via socceraction (see "
+        f"football_pipeline/valuation.py). {CREDITS['statsbomb']}"
+    ),
+)
+def action_values(config: ActionValuesConfig) -> dg.MaterializeResult:
+    return dg.MaterializeResult(
+        metadata=valuation.run(force_spadl=config.force_spadl, workers=config.workers)
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Raw tables (lineage between ingest and dbt sources)
 # --------------------------------------------------------------------------- #
 
@@ -260,8 +287,22 @@ RAW_TABLE_SPECS = [
 
 dbt_project = DbtProject(project_dir=DBT_DIR, profiles_dir=DBT_DIR)
 dbt_project.prepare_if_dev()
-if not dbt_project.manifest_path.exists():
-    # Fresh clone or CI: build the manifest so the dbt assets can be defined.
+
+
+def _manifest_is_stale() -> bool:
+    manifest = dbt_project.manifest_path
+    if not manifest.exists():
+        return True
+    built = manifest.stat().st_mtime
+    sources = [DBT_DIR / "dbt_project.yml"]
+    for folder in ("models", "macros", "tests"):
+        sources += [p for p in (DBT_DIR / folder).rglob("*") if p.is_file()]
+    return any(p.stat().st_mtime > built for p in sources)
+
+
+if _manifest_is_stale():
+    # Fresh clone, CI, or dbt files changed: rebuild the manifest so the dbt
+    # assets match the project.
     dbt_project.preparer.prepare(dbt_project)
 
 
@@ -270,7 +311,7 @@ class FootballDbtTranslator(DagsterDbtTranslator):
 
     def get_asset_key(self, dbt_resource_props: Mapping[str, Any]) -> dg.AssetKey:
         if dbt_resource_props["resource_type"] == "source":
-            return dg.AssetKey(["raw", dbt_resource_props["name"]])
+            return dg.AssetKey([dbt_resource_props["source_name"], dbt_resource_props["name"]])
         return dg.AssetKey([_layer(dbt_resource_props), dbt_resource_props["name"]])
 
     def get_group_name(self, dbt_resource_props: Mapping[str, Any]) -> str | None:
@@ -300,7 +341,9 @@ def football_dbt(context: dg.AssetExecutionContext, dbt: DbtCliResource) -> Iter
 
 daily_job = dg.define_asset_job(
     name="daily_refresh",
-    selection=dg.AssetSelection.groups("ingest") | dg.AssetSelection.assets(football_dbt),
+    selection=(
+        dg.AssetSelection.groups("ingest") | dg.AssetSelection.assets(action_values, football_dbt)
+    ),
     description="Load every provider, then build and test the dbt project.",
     # Run-level retries (enabled in dagster.yaml) resume from the failed step.
     tags={"dagster/max_retries": 2, "dagster/retry_strategy": "FROM_FAILURE"},
@@ -314,7 +357,7 @@ daily_schedule = dg.ScheduleDefinition(
 )
 
 defs = dg.Definitions(
-    assets=[*INGEST_ASSETS.values(), *RAW_TABLE_SPECS, football_dbt],
+    assets=[*INGEST_ASSETS.values(), *RAW_TABLE_SPECS, action_values, football_dbt],
     asset_checks=[c for p in INGEST_ASSETS for c in _ingest_checks(p)],
     jobs=[daily_job],
     schedules=[daily_schedule],

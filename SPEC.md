@@ -132,7 +132,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] dbt tests: unique and not-null keys, accepted values, row counts per match
 - [x] Dagster assets for loaders and dbt, a daily schedule, retries, asset checks
 - [x] Own xG model, evaluation notebook, scores written back to `fct_shots`
-- [ ] VAEP and xT via socceraction into `fct_actions_valued`
+- [x] VAEP and xT via socceraction into `fct_actions_valued`
 - [ ] `fct_player_season` with percentiles, and `player_similarity`
 
 ### Week 3 (15-21 Dec): app

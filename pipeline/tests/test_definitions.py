@@ -26,6 +26,7 @@ def test_asset_graph() -> None:
     assert {"ingest/statsbomb", "ingest/skillcorner", "ingest/metrica"} <= keys
     assert {f"raw/{t}" for t in raw.SCHEMAS} <= keys
     assert {"marts/dim_player", "marts/fct_shots", "staging/stg_events"} <= keys
+    assert "derived/action_values" in keys
 
     graph = fd.defs.resolve_asset_graph()
     parents = {
@@ -36,6 +37,8 @@ def test_asset_graph() -> None:
         p.to_user_string() for p in graph.get(dg.AssetKey(["staging", "stg_events"])).parent_keys
     }
     assert "raw/events" in stg
+    valued = graph.get(dg.AssetKey(["marts", "fct_actions_valued"])).parent_keys
+    assert dg.AssetKey(["derived", "action_values"]) in valued
 
 
 def test_every_dbt_test_is_an_asset_check() -> None:
