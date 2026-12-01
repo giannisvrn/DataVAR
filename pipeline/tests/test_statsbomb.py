@@ -7,16 +7,15 @@ import httpx
 import polars as pl
 import pyarrow as pa
 import pytest
+from statsbomb_fixture import MATCH_ID, fixture_paths
 
 from football_pipeline import raw
 from football_pipeline.loaders import statsbomb as sb
 
-FIXTURE_DIR = Path(__file__).parent / "fixtures" / "statsbomb"
-MATCH_ID = "3869685"
-
 
 def _fixture(name: str) -> Path:
-    return FIXTURE_DIR / f"{MATCH_ID}_{name}.json.gz"
+    """The trimmed test match, downloaded from StatsBomb on first use (see statsbomb_fixture)."""
+    return fixture_paths()[name]
 
 
 @pytest.fixture(scope="module")

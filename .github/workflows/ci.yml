@@ -30,7 +30,16 @@ jobs:
       - name: Type check
         run: uv run mypy
 
+      - name: Cache the StatsBomb test match
+        # Downloaded from StatsBomb on first use; the repo holds no StatsBomb data.
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/datavar-tests
+          key: statsbomb-test-match-3869685-v1
+
       - name: Tests
+        env:
+          FDP_REQUIRE_FIXTURES: "1" # a missing test match fails CI instead of skipping
         run: uv run pytest -m "not network"
 
   dbt:

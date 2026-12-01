@@ -2,16 +2,16 @@ import gzip
 from pathlib import Path
 
 import pandas as pd
+from statsbomb_fixture import fixture_paths
 
 from football_pipeline import raw, valuation
 
-FIXTURE = Path(__file__).parent / "fixtures" / "statsbomb" / "3869685_events.json.gz"
-
 
 def _setup(data: Path) -> None:
+    # The trimmed StatsBomb test match, downloaded on first use (see statsbomb_fixture).
     events = data / "downloads" / "statsbomb" / "events" / "3869685.json"
     events.parent.mkdir(parents=True)
-    events.write_bytes(gzip.decompress(FIXTURE.read_bytes()))
+    events.write_bytes(gzip.decompress(fixture_paths()["events"].read_bytes()))
     raw.write_table(
         raw.to_table(
             "matches", [{"provider": "statsbomb", "match_id": "3869685", "home_team_id": "779"}]
