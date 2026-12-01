@@ -133,7 +133,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Dagster assets for loaders and dbt, a daily schedule, retries, asset checks
 - [x] Own xG model, evaluation notebook, scores written back to `fct_shots`
 - [x] VAEP and xT via socceraction into `fct_actions_valued`
-- [ ] `fct_player_season` with percentiles, and `player_similarity`
+- [x] `fct_player_season` with percentiles, and `player_similarity`
 
 ### Week 3 (15-21 Dec): app
 - [ ] Next.js app from the starter; shadcn MCP connected; design-taste-frontend loaded

@@ -320,3 +320,75 @@ models:
         data_tests:
           - in_range:
               arguments: {min_value: 0, max_value: 105}
+
+  - name: fct_player_season
+    description: >
+      One row per player per competition-season with event data. Totals,
+      per-90 rates and shares; team_key and scouting_position are where the
+      player spent most minutes. Percentiles (*_pct, 0-100) rank players
+      within their scouting position across a percentile pool (see the
+      percentile_pools seed) and are only filled for players with 900+
+      minutes in a pooled competition-season.
+    columns:
+      - name: player_season_key
+        data_tests: [unique, not_null]
+      - name: player_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_player')
+                field: player_key
+      - name: competition_season_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_competition')
+                field: competition_season_key
+      - name: scouting_position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Goalkeeper, Centre-back, Full-back, Central midfield,
+                  Attacking midfield / winger, Striker, Unknown]
+      - name: vaep_per90_pct
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 100}
+      - name: pass_completion_pct
+        data_tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 100}
+
+  - name: player_similarity
+    description: >
+      For each player-season with 900+ minutes, the 20 most similar
+      player-seasons in the same scouting position: cosine similarity on
+      per-90 profiles standardised within position (football_pipeline/
+      similarity.py). driver_1..3 are the features that contribute most to
+      the similarity and driver_*_share their share of it. A player's own
+      other seasons are excluded.
+    columns:
+      - name: player_season_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_player_season')
+                field: player_season_key
+      - name: similar_player_season_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_player_season')
+                field: player_season_key
+      - name: similarity
+        data_tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: -1.0001, max_value: 1.0001}
+      - name: rank
+        data_tests:
+          - in_range:
+              arguments: {min_value: 1, max_value: 20}

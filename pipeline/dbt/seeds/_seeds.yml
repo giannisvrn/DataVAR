@@ -1,0 +1,21 @@
+version: 2
+
+seeds:
+  - name: percentile_pools
+    description: >
+      Competition-seasons whose players are ranked against each other for
+      percentiles. Only complete league seasons belong here: the open data's
+      Bundesliga seasons are Leverkusen's matches only, and tournaments are too
+      short, so neither gets percentiles.
+    columns:
+      - name: competition_season_key
+        data_tests: [unique, not_null]
+
+  - name: scouting_positions
+    description: >
+      kloppy position codes mapped to six scouting positions. kloppy's own top
+      level puts wingers with midfielders; scouts compare them with attacking
+      midfielders instead.
+    columns:
+      - name: position_code
+        data_tests: [unique, not_null]

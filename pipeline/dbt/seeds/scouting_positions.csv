@@ -1,0 +1,32 @@
+position_code,scouting_position,scouting_position_order
+GK,Goalkeeper,1
+CB,Centre-back,2
+LCB,Centre-back,2
+RCB,Centre-back,2
+DEF,Centre-back,2
+LB,Full-back,3
+RB,Full-back,3
+LWB,Full-back,3
+RWB,Full-back,3
+FB,Full-back,3
+DM,Central midfield,4
+CDM,Central midfield,4
+LDM,Central midfield,4
+RDM,Central midfield,4
+CM,Central midfield,4
+LCM,Central midfield,4
+RCM,Central midfield,4
+MID,Central midfield,4
+AM,Attacking midfield / winger,5
+CAM,Attacking midfield / winger,5
+LAM,Attacking midfield / winger,5
+RAM,Attacking midfield / winger,5
+LW,Attacking midfield / winger,5
+RW,Attacking midfield / winger,5
+LM,Attacking midfield / winger,5
+RM,Attacking midfield / winger,5
+WM,Attacking midfield / winger,5
+ST,Striker,6
+LF,Striker,6
+RF,Striker,6
+ATT,Striker,6

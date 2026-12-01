@@ -295,7 +295,7 @@ def _manifest_is_stale() -> bool:
         return True
     built = manifest.stat().st_mtime
     sources = [DBT_DIR / "dbt_project.yml"]
-    for folder in ("models", "macros", "tests"):
+    for folder in ("models", "macros", "tests", "seeds"):
         sources += [p for p in (DBT_DIR / folder).rglob("*") if p.is_file()]
     return any(p.stat().st_mtime > built for p in sources)
 
