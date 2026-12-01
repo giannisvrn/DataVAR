@@ -40,7 +40,7 @@ export async function Profile({ params }: { params: PageProps<"/players/[slug]">
     getSeasons(p.player_key),
     getShots(p.player_key, p.competition_season_key),
     getMatches(p.player_key, p.competition_season_key),
-    getSimilar(p.player_season_key),
+    getSimilar(p.slug),
     getZones(p.player_season_key),
   ]);
 

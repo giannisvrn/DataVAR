@@ -211,6 +211,27 @@ def xg_export_cmd() -> None:
     typer.echo(f"Wrote {out.relative_to(REPO_ROOT)} ({len(model['examples'])} parity examples).")
 
 
+@app.command("publish")
+def publish_cmd(
+    dsn: Annotated[
+        str | None,
+        typer.Option(help="Postgres connection string. Defaults to the DATABASE_URL variable."),
+    ] = None,
+) -> None:
+    """Copy what the app reads from the warehouse to Postgres (Supabase), atomically."""
+    from football_pipeline.paths import data_dir
+    from football_pipeline.publish import publish, resolve_dsn
+
+    try:
+        target = resolve_dsn(dsn)
+    except ValueError as err:
+        typer.echo(str(err), err=True)
+        raise typer.Exit(code=2) from err
+    result = publish(data_dir() / "warehouse.duckdb", target)
+    total = sum(result.tables.values())
+    typer.echo(f"Published {len(result.tables)} tables, {total:,} rows, to the app schema.")
+
+
 status_app = typer.Typer(no_args_is_help=True, help="Pipeline status for the app.")
 app.add_typer(status_app, name="status")
 

@@ -1,17 +1,20 @@
 # App
 
-The DataVAR scouting app. It is a Next.js 16 app that reads the marts in `../data/warehouse.duckdb` read-only.
+The DataVAR scouting app. It is a Next.js 16 app that reads the `app` schema in Postgres, which `uv run fdp publish` writes from the DuckDB warehouse. In production that Postgres is Supabase.
 
 ## Run it
 
-Build the warehouse first (`uv run fdp dbt build` from the repo root), then:
+Build the warehouse (`uv run fdp dbt build` from the repo root), publish it to a local Postgres, then start the app:
 
 ```bash
+createdb datavar
+uv run fdp publish --dsn postgresql://localhost/datavar   # from the repo root
+cp env.example .env.local                                  # in app/
 npm install
 npm run dev
 ```
 
-Set `FDP_DATA_DIR` to read a warehouse somewhere other than `../data`.
+`npm test` checks the browser xG model against scikit-learn and the shot geometry against the dbt SQL.
 
 ## Design
 

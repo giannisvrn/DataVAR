@@ -143,7 +143,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Next.js app
 - [x] Floodlight design system in the app: tokens, fonts, light and dark themes, shared components, app shell with provider credits
 - [x] App job back in CI (typecheck, lint, build)
-- [ ] Marts published to Supabase Postgres
+- [x] Marts published to Supabase Postgres: `fdp publish` copies the app tables (45 MB) into the `app` schema and swaps them in atomically; CI publishes to a throwaway Postgres on every push
 - [x] Player search page: competition, position, minutes and up to three metric filters (percentile or per-90 value), sorting, quick compare. No age filter: StatsBomb open data has no birth dates
 - [x] Player profile page: percentile pizza and table, shot map, VAEP by match, similar players, season switcher
 - [x] Pass and carry maps on the player profile (zone mart `fct_player_season_zones`, no raw events in the app)

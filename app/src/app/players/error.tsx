@@ -13,8 +13,8 @@ export default function PlayersError({ error, retry }: { error: unknown; retry: 
       <div className="max-w-[60ch] rounded border border-line bg-surface p-6">
         <h1 className="caps text-2xl font-bold">Couldn&apos;t load players</h1>
         <p className="mt-2 text-ink-2">
-          The app reads the DuckDB warehouse in <code className="text-ink">data/warehouse.duckdb</code>. If it
-          doesn&apos;t exist yet, build it with <code className="text-ink">uv run fdp dbt build</code> and try
+          The app reads the tables that <code className="text-ink">uv run fdp publish</code> writes to Postgres.
+          Check that <code className="text-ink">DATABASE_URL</code> is set and the database is reachable, then try
           again.
         </p>
         <button

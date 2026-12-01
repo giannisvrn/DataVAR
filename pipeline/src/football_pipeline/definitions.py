@@ -30,7 +30,7 @@ from dagster_dbt import (
 )
 from pydantic import Field
 
-from football_pipeline import raw, status, valuation
+from football_pipeline import publish, raw, status, valuation
 from football_pipeline.loaders import metrica, skillcorner, statsbomb
 from football_pipeline.loaders._common import LoadResult, match_file
 from football_pipeline.paths import DBT_DIR, data_dir, raw_dir
@@ -409,9 +409,13 @@ def _record_status(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
             context.instance, data_dir() / "warehouse.duckdb", defs, info=SCHEDULE_INFO
         )
     except duckdb.IOException as err:
-        # Another process (the app in dev, an open notebook) holds the warehouse.
+        # Another process (an open notebook, a dbt run) holds the warehouse.
         # The next sync re-reads every recent run, so nothing is lost.
         return dg.SkipReason(f"Warehouse busy, status not synced: {err}")
+    # With a database configured, publish straight after, so the app shows this run.
+    if os.environ.get("DATABASE_URL"):
+        result = publish.publish(data_dir() / "warehouse.duckdb", os.environ["DATABASE_URL"])
+        context.log.info(f"Published {len(result.tables)} tables to Postgres")
     return None
 
 
@@ -419,7 +423,10 @@ def _record_status(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
     run_status=dg.DagsterRunStatus.SUCCESS,
     monitored_jobs=[daily_job],
     default_status=dg.DefaultSensorStatus.RUNNING,
-    description="After a successful daily run, copy run history into the warehouse.",
+    description=(
+        "After a successful daily run, copy run history into the warehouse and, "
+        "when DATABASE_URL is set, publish the app tables to Postgres."
+    ),
 )
 def record_success(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
     return _record_status(context)
@@ -428,7 +435,10 @@ def record_success(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
 @dg.run_failure_sensor(
     monitored_jobs=[daily_job],
     default_status=dg.DefaultSensorStatus.RUNNING,
-    description="After a failed daily run, copy run history into the warehouse.",
+    description=(
+        "After a failed daily run, copy run history into the warehouse and, "
+        "when DATABASE_URL is set, publish so the app shows the failure."
+    ),
 )
 def record_failure(context: dg.RunFailureSensorContext) -> dg.SkipReason | None:
     return _record_status(context)

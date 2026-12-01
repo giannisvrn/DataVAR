@@ -7,6 +7,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ players: await quickSearch(q) });
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ players: [], error: "Couldn't read the warehouse" }, { status: 503 });
+    return NextResponse.json({ players: [], error: "Couldn't reach the database" }, { status: 503 });
   }
 }

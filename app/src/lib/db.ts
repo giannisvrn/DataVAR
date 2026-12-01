@@ -1,29 +1,40 @@
 import "server-only";
 
-import path from "node:path";
-import { type DuckDBConnection, DuckDBInstance, type DuckDBValue } from "@duckdb/node-api";
+import postgres from "postgres";
 
-// The warehouse built by `uv run fdp dbt build`, opened read-only. Moving to
-// Supabase Postgres later only changes this module.
-const DATA_DIR = process.env.FDP_DATA_DIR ?? path.resolve(process.cwd(), "..", "data");
-const WAREHOUSE = path.join(DATA_DIR, "warehouse.duckdb");
+// The app reads the `app` schema that `uv run fdp publish` writes to Postgres
+// (Supabase in production, a local Postgres in development). It never sees the
+// DuckDB warehouse itself.
 
-const globalForDb = globalThis as unknown as { fdpConnection?: Promise<DuckDBConnection> };
+const globalForDb = globalThis as unknown as { fdpSql?: postgres.Sql };
 
-function connection(): Promise<DuckDBConnection> {
-  globalForDb.fdpConnection ??= DuckDBInstance.create(WAREHOUSE, { access_mode: "READ_ONLY" })
-    .then((db) => db.connect())
-    .catch((err: unknown) => {
-      // Let the next request try again, e.g. once the warehouse has been built.
-      globalForDb.fdpConnection = undefined;
-      throw err;
-    });
-  return globalForDb.fdpConnection;
+function connect(): postgres.Sql {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("DATABASE_URL is not set. Add it to app/.env.local (see env.example).");
+  }
+  return postgres(url, {
+    max: 5,
+    idle_timeout: 20,
+    // Supabase's transaction pooler doesn't support prepared statements.
+    prepare: false,
+    // Counts are published as integer and measures as double precision, so
+    // every number arrives as a JS number.
+  });
 }
 
-/** Run a query with named parameters ($name) and return plain JSON rows. */
-export async function query<T>(sql: string, params: Record<string, DuckDBValue> = {}): Promise<T[]> {
-  const conn = await connection();
-  const reader = await conn.runAndReadAll(sql, params);
-  return reader.getRowObjectsJson() as T[];
+/** The shared Postgres client, created on first use (so builds need no database). */
+export function db(): postgres.Sql {
+  globalForDb.fdpSql ??= connect();
+  return globalForDb.fdpSql;
+}
+
+/** Lower case without accents, the same normalisation `fdp publish` stores in *_search. */
+export function searchText(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** Escape LIKE wildcards so a search for "100%" matches literally. */
+export function likeEscape(s: string): string {
+  return s.replace(/[\\%_]/g, (c) => `\\${c}`);
 }

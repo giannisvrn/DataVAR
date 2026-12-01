@@ -96,7 +96,7 @@ function ResultsTable({ rows, offset, filters }: { rows: PlayerRow[]; offset: nu
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={r.player_season_key} className="group border-b border-line last:border-0 hover:bg-surface-2">
+            <tr key={r.slug} className="group border-b border-line last:border-0 hover:bg-surface-2">
               <td className="pl-2">
                 <CompareCheckbox slug={r.slug} name={r.name} />
               </td>

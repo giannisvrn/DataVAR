@@ -385,11 +385,11 @@ function NoHistory() {
     <div className="max-w-[64ch] rounded border border-line bg-surface p-6">
       <h2 className="caps text-2xl font-bold">No run history yet</h2>
       <p className="mt-2 text-ink-2">
-        This page reads the <code className="text-ink">ops</code> schema in the warehouse, which Dagster fills after
-        each run of the daily job. To create it, run the job and copy its history across:
+        This page reads the run history that Dagster records after each run of the daily job, copied to the
+        app&apos;s database. To create it, run the job, copy its history into the warehouse, and publish:
       </p>
       <pre className="mt-4 overflow-x-auto rounded bg-surface-2 p-3 font-mono text-[13px] text-ink">
-        {"uv run fdp dagster job execute -m football_pipeline.definitions -j daily_refresh\nuv run fdp status sync"}
+        {"uv run fdp dagster job execute -m football_pipeline.definitions -j daily_refresh\nuv run fdp status sync\nuv run fdp publish"}
       </pre>
     </div>
   );

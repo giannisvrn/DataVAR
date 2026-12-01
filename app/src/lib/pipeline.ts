@@ -1,9 +1,9 @@
 import "server-only";
 
-import { query } from "@/lib/db";
+import { db } from "@/lib/db";
 
-// Reads the ops schema that `fdp status sync` (and the Dagster sensors) write
-// from Dagster's run history. See pipeline/src/football_pipeline/status.py.
+// Reads the pipeline tables that `fdp status sync` builds from Dagster's run
+// history and `fdp publish` copies to Postgres. See pipeline/src/football_pipeline/status.py.
 
 export type Run = {
   run_id: string;
@@ -42,82 +42,63 @@ export type RowCount = {
 export type LineageNode = { asset_key: string; layer: string; name: string; kind: string; description: string | null };
 export type LineageEdge = { upstream: string; downstream: string };
 
-const n = (v: unknown) => (v == null ? null : Number(v));
+const ISO = "YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"";
 
 export async function hasStatus(): Promise<boolean> {
-  const rows = await query<{ n: number | string }>(
-    "select count(*) as n from information_schema.tables where table_schema = 'ops' and table_name = 'pipeline_runs'",
-  );
-  return Number(rows[0]?.n ?? 0) > 0;
+  const [row] = await db()<{ ok: boolean }[]>`select to_regclass('app.pipeline_runs') is not null as ok`;
+  return row?.ok ?? false;
 }
 
 export async function getRuns(limit = 30): Promise<Run[]> {
-  const rows = await query<Run>(
-    `
+  return db()<Run[]>`
     select run_id, status, trigger,
-           strftime(started_at at time zone 'UTC', '%Y-%m-%dT%H:%M:%SZ') as started_at,
-           strftime(ended_at at time zone 'UTC', '%Y-%m-%dT%H:%M:%SZ') as ended_at,
+           to_char(started_at at time zone 'UTC', ${ISO}) as started_at,
+           to_char(ended_at at time zone 'UTC', ${ISO}) as ended_at,
            duration_s, steps_succeeded, steps_failed, assets_materialized,
            checks_passed, checks_failed, checks_warned, failed_steps
-    from ops.pipeline_runs
+    from app.pipeline_runs
     order by started_at desc nulls last
-    limit $limit
-    `,
-    { limit },
-  );
-  return rows.map((r) => ({
-    ...r,
-    duration_s: n(r.duration_s),
-    steps_succeeded: Number(r.steps_succeeded),
-    steps_failed: Number(r.steps_failed),
-    assets_materialized: Number(r.assets_materialized),
-    checks_passed: Number(r.checks_passed),
-    checks_failed: Number(r.checks_failed),
-    checks_warned: Number(r.checks_warned),
-  }));
+    limit ${limit}
+  `;
 }
 
 export async function getChecks(runId: string): Promise<CheckResult[]> {
-  const rows = await query<CheckResult>(
-    `
+  return db()<CheckResult[]>`
     select asset_key, layer, check_name, passed, severity, status, failed_rows
-    from ops.dq_results
-    where run_id = $run
+    from app.dq_results
+    where run_id = ${runId}
     order by passed, layer, asset_key, check_name
-    `,
-    { run: runId },
-  );
-  return rows.map((r) => ({ ...r, failed_rows: n(r.failed_rows) }));
+  `;
 }
 
 /** Row counts from the newest snapshot, with the snapshot before it for comparison. */
 export async function getRowCounts(): Promise<RowCount[]> {
-  const rows = await query<RowCount>(`
+  return db()<RowCount[]>`
     with snaps as (
       select run_id, dense_rank() over (order by max(captured_at) desc) as k
-      from ops.table_row_counts group by run_id
+      from app.table_row_counts group by run_id
     ),
-    cur as (select c.* from ops.table_row_counts c join snaps s using (run_id) where s.k = 1),
-    prev as (select c.* from ops.table_row_counts c join snaps s using (run_id) where s.k = 2)
+    cur as (select c.* from app.table_row_counts c join snaps s using (run_id) where s.k = 1),
+    prev as (select c.* from app.table_row_counts c join snaps s using (run_id) where s.k = 2)
     select cur.schema_name, cur.table_name, cur.table_type, cur.row_count, prev.row_count as previous
     from cur
     left join prev using (schema_name, table_name)
     order by case cur.schema_name when 'staging' then 1 when 'intermediate' then 2
                                   when 'marts' then 3 else 4 end,
              cur.table_name
-  `);
-  return rows.map((r) => ({ ...r, row_count: Number(r.row_count), previous: n(r.previous) }));
+  `;
 }
 
 export async function getLineage(): Promise<{ nodes: LineageNode[]; edges: LineageEdge[] }> {
+  const sql = db();
   const [nodes, edges] = await Promise.all([
-    query<LineageNode>("select asset_key, layer, name, kind, description from ops.lineage_nodes order by asset_key"),
-    query<LineageEdge>("select upstream, downstream from ops.lineage_edges"),
+    sql<LineageNode[]>`select asset_key, layer, name, kind, description from app.lineage_nodes order by asset_key`,
+    sql<LineageEdge[]>`select upstream, downstream from app.lineage_edges`,
   ]);
   return { nodes, edges };
 }
 
 export async function getInfo(): Promise<Record<string, string>> {
-  const rows = await query<{ key: string; value: string }>("select key, value from ops.pipeline_info");
+  const rows = await db()<{ key: string; value: string }[]>`select key, value from app.pipeline_info`;
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
