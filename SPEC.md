@@ -176,11 +176,11 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 ### Week 7 (15-22 Jan): publish and apply
 - [ ] StatsBomb licence: put the StatsBomb logo wherever their data appears (app footer, write-up, figures). The licence asks for the logo, so a text credit isn't enough
 - [x] StatsBomb licence: the trimmed test match can't stay in the repo (clause 1.2.1 forbids distributing the data). The tests now download match 3869685 from StatsBomb on first use, trim it the same way and cache it outside the repo; CI fails if it can't
-- [ ] StatsBomb licence: the old fixture is still in git history. Rewrite history (git filter-repo) and force-push before the repo goes public
+- [x] StatsBomb licence: the old fixture removed from git history with git filter-repo and force-pushed (1 Dec). Claude co-author lines removed from commit messages at the same time. Before going public, ask GitHub Support to purge the old commits, which stay reachable by SHA
 - [x] StatsBomb licence: the app shows analysis (per-90 stats, percentiles, models, shot and zone maps) and offers no export or API of event rows. The `app` schema in Supabase isn't exposed through Supabase's public API
 - [ ] Metrica sample data: find its licence terms and credit them, as for SkillCorner's MIT licence
 - [ ] Register at statsbomb.com/resource-centre, as the licence asks
-- [ ] README with architecture diagram, run instructions and design decisions (run humanizer)
+- [x] README with architecture diagram, run instructions and design decisions (run humanizer)
 - [ ] Write-up: the full story plus one scouting example for a Superliga-style need (run humanizer)
 - [ ] Demo video, 60 to 90 seconds
 - [ ] LinkedIn post (run humanizer)
