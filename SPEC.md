@@ -16,7 +16,7 @@ Audience: club data teams (FC Copenhagen, Brøndby, FC Nordsjælland, FC Midtjyl
 
 ## Hard rules
 
-- Deadline: everything public by 22 January 2027.
+- Deadline: the live app and the write-up public by 22 January 2027. The GitHub repo stays private (decided 1 December); recruiters who want the code get read access as collaborators.
 - The CV work stops on 14 January wherever it has got to. A working pipeline with documented limits is worth more than an unfinished one.
 - Open data only (see the data table). Credit the providers.
 - Skills: humanizer for every piece of prose people will read. Details in `CLAUDE.md`.
@@ -176,9 +176,9 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 ### Week 7 (15-22 Jan): publish and apply
 - [ ] StatsBomb licence: put the StatsBomb logo wherever their data appears (app footer, write-up, figures). The licence asks for the logo, so a text credit isn't enough
 - [x] StatsBomb licence: the trimmed test match can't stay in the repo (clause 1.2.1 forbids distributing the data). The tests now download match 3869685 from StatsBomb on first use, trim it the same way and cache it outside the repo; CI fails if it can't
-- [x] StatsBomb licence: the old fixture removed from git history with git filter-repo and force-pushed (1 Dec). Claude co-author lines removed from commit messages at the same time. Before going public, ask GitHub Support to purge the old commits, which stay reachable by SHA
+- [x] StatsBomb licence: the old fixture removed from git history with git filter-repo and force-pushed (1 Dec). Claude co-author lines removed from commit messages at the same time. The old commits stay reachable by SHA on GitHub. That's fine while the repo is private; if it ever goes public, recreate the repo or ask GitHub Support to purge them first
 - [x] StatsBomb licence: the app shows analysis (per-90 stats, percentiles, models, shot and zone maps) and offers no export or API of event rows. The `app` schema in Supabase isn't exposed through Supabase's public API
-- [ ] Metrica sample data: find its licence terms and credit them, as for SkillCorner's MIT licence
+- [x] Metrica sample data: checked 1 Dec. The repo has no licence, only a request to credit Metrica when the data is used publicly; the app footer and README do. The trimmed test fixtures can stay while the GitHub repo is private. If it ever goes public, the tests should download them instead, as for StatsBomb
 - [ ] Register at statsbomb.com/resource-centre, as the licence asks
 - [x] README with architecture diagram, run instructions and design decisions (run humanizer)
 - [ ] Write-up: the full story plus one scouting example for a Superliga-style need (run humanizer)
