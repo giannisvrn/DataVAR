@@ -201,13 +201,11 @@ function LastRun({ last, now, next }: { last: Run; now: number; next: { label: s
           <div className="flex shrink-0 items-center gap-3 rounded border border-line bg-surface/60 px-4 py-3">
             <Clock3 aria-hidden className="size-5 text-accent" strokeWidth={1.8} />
             <div>
-              <p className="caps text-[11.5px] font-semibold text-ink-3">Next scheduled run</p>
+              <p className="caps text-[11.5px] font-semibold text-ink-3">Dagster schedule</p>
               <p className="text-sm">
-                Daily at <span className="font-semibold">{next.label}</span> Copenhagen time, in{" "}
-                <span className="tnum">
-                  {next.inMinutes >= 60 ? `${Math.floor(next.inMinutes / 60)} h ${next.inMinutes % 60} min` : `${next.inMinutes} min`}
-                </span>
+                Daily at <span className="font-semibold">{next.label}</span> Copenhagen time
               </p>
+              <p className="mt-0.5 text-xs text-ink-3">When the Dagster daemon runs; the site shows the last published run.</p>
             </div>
           </div>
         )}

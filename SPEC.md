@@ -151,7 +151,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Compare page: up to three players, overlaid percentile radar, per-90 table, shot maps; reached from search, profiles and similar players
 - [x] Pipeline status page: last run and next run, run history, data-quality results per layer, row counts, interactive lineage from the asset graph
 - [x] xG playground: drag the shooter, keeper and defenders and watch our xG model (exported from Python, run in the browser) update, with the reasons. Export via `fdp xg export` or the `derived/xg_model_json` asset; parity tested in Python and in Node
-- [ ] Weekly GitHub Actions pipeline run (`pipeline.yml`: Dagster job, `fdp status sync`, `fdp publish`, cached raw and derived data) and a keep-alive every 3 days (`keepalive.yml`) so Supabase never pauses
+- [x] Keep-alive on GitHub Actions every 3 days (`keepalive.yml`): a query against Supabase so the free project never pauses, plus a check of four live pages. Data is refreshed by hand: run the Dagster job locally, then `fdp status sync` and `fdp publish`. A weekly GitHub run was tried and dropped: valuation alone peaks at 8 GB, more than the hosted runner has
 - [x] Deployed on Vercel, with a provider credit in the footer: https://datavar-app.vercel.app (fra1, next to Supabase in Frankfurt)
 
 ### Weeks 4-5 (22 Dec to 4 Jan): CV pipeline

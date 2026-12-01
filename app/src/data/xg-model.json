@@ -2,99 +2,99 @@
  "version": "xg-v1",
  "model": "logistic",
  "training_shots": 43194,
- "exported_at": "2026-12-01T13:57:12+00:00",
- "intercept": -1.4118556047104893,
+ "exported_at": "2026-12-01T20:53:27+00:00",
+ "intercept": -1.4118556047104802,
  "numeric": {
   "distance_m": {
    "median": 17.488352713987123,
-   "mean": 17.755954510208802,
-   "scale": 7.72295442853878,
-   "coef": -2.1239876275270717,
+   "mean": 17.7559545102088,
+   "scale": 7.722954428538764,
+   "coef": -2.1239876275271734,
    "missing": null
   },
   "log_distance": {
    "median": 2.9171409507636437,
-   "mean": 2.83632200283974,
-   "scale": 0.457337411493654,
-   "coef": 1.3393802893092963,
+   "mean": 2.8363220028397502,
+   "scale": 0.4573374114936535,
+   "coef": 1.33938028930953,
    "missing": null
   },
   "angle_rad": {
    "median": 0.33640904865071697,
-   "mean": 0.4338291288560919,
-   "scale": 0.265900032655376,
-   "coef": 0.8921131140176541,
+   "mean": 0.4338291288560923,
+   "scale": 0.26590003265537543,
+   "coef": 0.8921131140176846,
    "missing": null
   },
   "opponents_in_cone": {
    "median": 2.0,
    "mean": 1.7253322220678797,
-   "scale": 0.9954210753043744,
-   "coef": -0.3285121185634866,
+   "scale": 0.9954210753043738,
+   "coef": -0.328512118563753,
    "missing": null
   },
   "opponents_within_5m": {
    "median": 2.0,
    "mean": 1.9629346668518777,
-   "scale": 1.3375315187101389,
-   "coef": -0.09395353267294616,
+   "scale": 1.3375315187101415,
+   "coef": -0.09395353267283144,
    "missing": null
   },
   "nearest_opponent_m": {
    "median": 2.107429997226124,
-   "mean": 2.6822071361434934,
-   "scale": 2.0242034624209593,
-   "coef": 0.39694397936519904,
+   "mean": 2.6822071361435107,
+   "scale": 2.024203462420959,
+   "coef": 0.3969439793653259,
    "missing": null
   },
   "keeper_dist_to_goal_m": {
    "median": 2.7533165115002625,
-   "mean": 3.0958923273927854,
-   "scale": 1.9562900366967793,
-   "coef": 0.2878974913851599,
+   "mean": 3.0958923273927996,
+   "scale": 1.9562900366967835,
+   "coef": 0.2878974913850703,
    "missing": null
   }
  },
  "boolean": {
-  "is_header": -1.168996155061816,
-  "is_first_time": -0.1896164925935176,
-  "is_open_goal": 0.6099283383934394,
-  "is_after_dribble": -0.01334459640009233,
-  "is_under_pressure": 0.022164043881678468,
-  "keeper_in_cone": -0.04951380911370608
+  "is_header": -1.1689961550618349,
+  "is_first_time": -0.1896164925935678,
+  "is_open_goal": 0.6099283383932999,
+  "is_after_dribble": -0.01334459640009776,
+  "is_under_pressure": 0.022164043881762505,
+  "keeper_in_cone": -0.04951380911362723
  },
  "categorical": {
   "shot_type": {
    "values": {
-    "Corner": -0.13968965214058626,
-    "Free Kick": -0.2115636037263832,
-    "Open Play": -0.9641081982321206
+    "Corner": -0.13968965214065238,
+    "Free Kick": -0.21156360372621644,
+    "Open Play": -0.9641081982321354
    },
    "unknown": 0.0
   },
   "technique": {
    "values": {
-    "Backheel": -0.9835148927952216,
-    "Diving Header": 0.5751866844333694,
-    "Half Volley": -0.3596789915147249,
-    "Lob": 0.35466455143589853,
-    "Normal": 0.026368470266995875,
-    "Overhead Kick": -0.6662586553630423,
-    "Volley": -0.2621286205624078
+    "Backheel": -0.9835148927953733,
+    "Diving Header": 0.5751866844335785,
+    "Half Volley": -0.3596789915144885,
+    "Lob": 0.3546645514359817,
+    "Normal": 0.02636847026687344,
+    "Overhead Kick": -0.6662586553631354,
+    "Volley": -0.2621286205624931
    },
    "unknown": 0.0
   },
   "play_pattern": {
    "values": {
-    "From Corner": -0.2575481107779554,
-    "From Counter": -0.03348104378652577,
-    "From Free Kick": -0.11640707999654584,
-    "From Goal Kick": -0.1441060700992683,
-    "From Keeper": -0.07434296597398571,
-    "From Kick Off": -0.28148247881784944,
-    "From Throw In": -0.1631780777261025,
-    "Other": -0.0829618874886312,
-    "Regular Play": -0.16185373943235654
+    "From Corner": -0.2575481107778037,
+    "From Counter": -0.033481043786569915,
+    "From Free Kick": -0.1164070799966571,
+    "From Goal Kick": -0.1441060700992936,
+    "From Keeper": -0.07434296597392726,
+    "From Kick Off": -0.2814824788178262,
+    "From Throw In": -0.1631780777261258,
+    "Other": -0.08296188748867732,
+    "Regular Play": -0.16185373943226028
    },
    "unknown": 0.0
   }
@@ -103,14 +103,14 @@
   "shots": 43194,
   "goal_rate": 0.09549937491318239,
   "brier": {
-   "logistic": 0.07144601484084157,
-   "gbm": 0.07102285761350906,
-   "statsbomb": 0.07020494231851439
+   "logistic": 0.0714460148408399,
+   "gbm": 0.0711611104268057,
+   "statsbomb": 0.07020494231851407
   },
   "log_loss": {
-   "logistic": 0.2526222677636464,
-   "gbm": 0.25081799336178806,
-   "statsbomb": 0.24935593991570398
+   "logistic": 0.2526222677636399,
+   "gbm": 0.2512573148653374,
+   "statsbomb": 0.24935593991570415
   }
  },
  "location_grid": {
@@ -2708,13 +2708,13 @@
  "examples": [
   {
    "inputs": {
-    "distance_m": 6.307270534096171,
-    "log_distance": 1.9888698160865095,
-    "angle_rad": 1.0496645997183023,
+    "distance_m": 19.76740133282888,
+    "log_distance": 3.033384513682311,
+    "angle_rad": 0.3656859622082809,
     "opponents_in_cone": 2.0,
-    "opponents_within_5m": 6.0,
-    "nearest_opponent_m": 1.8234259650449216,
-    "keeper_dist_to_goal_m": 1.8827134470256217,
+    "opponents_within_5m": 1.0,
+    "nearest_opponent_m": 2.653583333333323,
+    "keeper_dist_to_goal_m": 1.6358211262067917,
     "is_header": 0.0,
     "is_first_time": 1.0,
     "is_open_goal": 0.0,
@@ -2723,187 +2723,19 @@
     "keeper_in_cone": 1.0,
     "shot_type": "Open Play",
     "technique": "Half Volley",
-    "play_pattern": "From Corner"
-   },
-   "xg": 0.2278376471591897
-  },
-  {
-   "inputs": {
-    "distance_m": 23.872309280641993,
-    "log_distance": 3.2137551075714685,
-    "angle_rad": 0.2585314719495011,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 2.0,
-    "nearest_opponent_m": 2.0814793417182966,
-    "keeper_dist_to_goal_m": 2.886479917217504,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
     "play_pattern": "From Throw In"
    },
-   "xg": 0.02560477946731101
+   "xg": 0.026958346620312098
   },
   {
    "inputs": {
-    "distance_m": 16.713067783091834,
-    "log_distance": 2.8743026600057466,
-    "angle_rad": 0.24360053476092103,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 1.0,
-    "nearest_opponent_m": 3.132801373283095,
-    "keeper_dist_to_goal_m": 3.548367767368538,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Half Volley",
-    "play_pattern": "From Throw In"
-   },
-   "xg": 0.061424822668517016
-  },
-  {
-   "inputs": {
-    "distance_m": 23.417643425654752,
-    "log_distance": 3.195305962210019,
-    "angle_rad": 0.18656615641271612,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 3.0,
-    "nearest_opponent_m": 1.2468014633007454,
-    "keeper_dist_to_goal_m": 2.461584602841109,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 1.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "From Throw In"
-   },
-   "xg": 0.016564938673819116
-  },
-  {
-   "inputs": {
-    "distance_m": 18.88611545406954,
-    "log_distance": 2.9900217723375455,
-    "angle_rad": 0.29148772245054866,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 2.0,
-    "nearest_opponent_m": 0.845124908585185,
-    "keeper_dist_to_goal_m": 5.449375219029957,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "From Counter"
-   },
-   "xg": 0.07256302717347668
-  },
-  {
-   "inputs": {
-    "distance_m": 7.255017133757243,
-    "log_distance": 2.110821152931081,
-    "angle_rad": 0.8419649493893411,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 2.0,
-    "nearest_opponent_m": 1.8797627676119197,
-    "keeper_dist_to_goal_m": 1.6189805713095438,
-    "is_header": 1.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "Regular Play"
-   },
-   "xg": 0.14990951597351096
-  },
-  {
-   "inputs": {
-    "distance_m": 6.2903462085652375,
-    "log_distance": 1.9865510357797742,
-    "angle_rad": 1.033686632230032,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 6.0,
-    "nearest_opponent_m": 0.9156003494975226,
-    "keeper_dist_to_goal_m": 1.3839309075761177,
-    "is_header": 1.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 1.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "From Corner"
-   },
-   "xg": 0.14568206069961342
-  },
-  {
-   "inputs": {
-    "distance_m": 19.945169179806697,
-    "log_distance": 3.041908031702576,
-    "angle_rad": 0.28765843532648827,
+    "distance_m": 10.106592801511077,
+    "log_distance": 2.4075388780842046,
+    "angle_rad": 0.33133293388033114,
     "opponents_in_cone": 2.0,
-    "opponents_within_5m": 2.0,
-    "nearest_opponent_m": 3.6482830400922848,
-    "keeper_dist_to_goal_m": 2.3741854582735837,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "From Free Kick"
-   },
-   "xg": 0.046711034121603524
-  },
-  {
-   "inputs": {
-    "distance_m": 30.84441144639479,
-    "log_distance": 3.4608619018310525,
-    "angle_rad": 0.21806508784622586,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 0.0,
-    "nearest_opponent_m": 6.841841264851457,
-    "keeper_dist_to_goal_m": 1.1681300970401791,
-    "is_header": 0.0,
-    "is_first_time": 0.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 0.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Normal",
-    "play_pattern": "From Throw In"
-   },
-   "xg": 0.015558085196481192
-  },
-  {
-   "inputs": {
-    "distance_m": 22.48129027658332,
-    "log_distance": 3.1562039456043967,
-    "angle_rad": 0.1958862672136995,
-    "opponents_in_cone": 1.0,
-    "opponents_within_5m": 1.0,
-    "nearest_opponent_m": 3.3705423236558714,
-    "keeper_dist_to_goal_m": 3.502743469410801,
+    "opponents_within_5m": 3.0,
+    "nearest_opponent_m": 0.9437660962571425,
+    "keeper_dist_to_goal_m": 0.7799217419787084,
     "is_header": 0.0,
     "is_first_time": 1.0,
     "is_open_goal": 0.0,
@@ -2914,40 +2746,19 @@
     "technique": "Volley",
     "play_pattern": "From Corner"
    },
-   "xg": 0.02201079278461903
+   "xg": 0.030006070080943772
   },
   {
    "inputs": {
-    "distance_m": 10.236725618521227,
-    "log_distance": 2.4191874869468823,
-    "angle_rad": 0.522831984468417,
-    "opponents_in_cone": 4.0,
+    "distance_m": 22.62007334328418,
+    "log_distance": 3.162096915899204,
+    "angle_rad": 0.22697152664830755,
+    "opponents_in_cone": 3.0,
     "opponents_within_5m": 2.0,
-    "nearest_opponent_m": 1.1739061101960089,
-    "keeper_dist_to_goal_m": 1.0129040380400216,
+    "nearest_opponent_m": 1.2229858725449083,
+    "keeper_dist_to_goal_m": 3.5617572568809934,
     "is_header": 0.0,
-    "is_first_time": 1.0,
-    "is_open_goal": 0.0,
-    "is_after_dribble": 0.0,
-    "is_under_pressure": 1.0,
-    "keeper_in_cone": 1.0,
-    "shot_type": "Open Play",
-    "technique": "Half Volley",
-    "play_pattern": "From Corner"
-   },
-   "xg": 0.03165034685078959
-  },
-  {
-   "inputs": {
-    "distance_m": 31.463765408603606,
-    "log_distance": 3.48012455685613,
-    "angle_rad": 0.225689338382111,
-    "opponents_in_cone": 2.0,
-    "opponents_within_5m": 1.0,
-    "nearest_opponent_m": 1.2919864866292603,
-    "keeper_dist_to_goal_m": 5.146605805042768,
-    "is_header": 0.0,
-    "is_first_time": 1.0,
+    "is_first_time": 0.0,
     "is_open_goal": 0.0,
     "is_after_dribble": 0.0,
     "is_under_pressure": 0.0,
@@ -2956,7 +2767,196 @@
     "technique": "Normal",
     "play_pattern": "From Free Kick"
    },
-   "xg": 0.005057675436262724
+   "xg": 0.014286269700371031
+  },
+  {
+   "inputs": {
+    "distance_m": 7.886121511871343,
+    "log_distance": 2.1844906789499694,
+    "angle_rad": 0.4761084593965126,
+    "opponents_in_cone": 1.0,
+    "opponents_within_5m": 4.0,
+    "nearest_opponent_m": 2.0353303035243333,
+    "keeper_dist_to_goal_m": 2.7045536459111155,
+    "is_header": 0.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 0.0,
+    "shot_type": "Open Play",
+    "technique": "Normal",
+    "play_pattern": "Regular Play"
+   },
+   "xg": 0.16079648106732175
+  },
+  {
+   "inputs": {
+    "distance_m": 18.57142806242367,
+    "log_distance": 2.9740707507652617,
+    "angle_rad": 0.3250610334477995,
+    "opponents_in_cone": 2.0,
+    "opponents_within_5m": 3.0,
+    "nearest_opponent_m": 2.0497289793748004,
+    "keeper_dist_to_goal_m": 6.146873301841265,
+    "is_header": 0.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Normal",
+    "play_pattern": "From Throw In"
+   },
+   "xg": 0.0700062885678666
+  },
+  {
+   "inputs": {
+    "distance_m": 9.71265476067176,
+    "log_distance": 2.371425730556699,
+    "angle_rad": 0.6489461063867357,
+    "opponents_in_cone": 1.0,
+    "opponents_within_5m": 2.0,
+    "nearest_opponent_m": 2.1384199790837233,
+    "keeper_dist_to_goal_m": 2.684960848307554,
+    "is_header": 0.0,
+    "is_first_time": 1.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Overhead Kick",
+    "play_pattern": "From Free Kick"
+   },
+   "xg": 0.1473180234766525
+  },
+  {
+   "inputs": {
+    "distance_m": 14.572229850386654,
+    "log_distance": 2.74548919013161,
+    "angle_rad": 0.48036272647588163,
+    "opponents_in_cone": 1.0,
+    "opponents_within_5m": 3.0,
+    "nearest_opponent_m": 1.0995833333333351,
+    "keeper_dist_to_goal_m": 9.370868463325293,
+    "is_header": 0.0,
+    "is_first_time": 1.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Half Volley",
+    "play_pattern": "From Free Kick"
+   },
+   "xg": 0.1756875841580838
+  },
+  {
+   "inputs": {
+    "distance_m": 7.967782087186421,
+    "log_distance": 2.1936383865435936,
+    "angle_rad": 0.7638502818424489,
+    "opponents_in_cone": 1.0,
+    "opponents_within_5m": 2.0,
+    "nearest_opponent_m": 1.7124746551246997,
+    "keeper_dist_to_goal_m": 6.001622118690539,
+    "is_header": 0.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Normal",
+    "play_pattern": "Regular Play"
+   },
+   "xg": 0.45767346401157
+  },
+  {
+   "inputs": {
+    "distance_m": 8.755242520357601,
+    "log_distance": 2.277804834899573,
+    "angle_rad": 0.7918519276980589,
+    "opponents_in_cone": 1.0,
+    "opponents_within_5m": 5.0,
+    "nearest_opponent_m": 0.3300929582876716,
+    "keeper_dist_to_goal_m": 1.745104225238257,
+    "is_header": 1.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 1.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Normal",
+    "play_pattern": "From Corner"
+   },
+   "xg": 0.08343287355674864
+  },
+  {
+   "inputs": {
+    "distance_m": 14.607839267172801,
+    "log_distance": 2.747773305162505,
+    "angle_rad": 0.2002633589697993,
+    "opponents_in_cone": 2.0,
+    "opponents_within_5m": 2.0,
+    "nearest_opponent_m": 2.0291281652747037,
+    "keeper_dist_to_goal_m": 3.5895325494569743,
+    "is_header": 0.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Normal",
+    "play_pattern": "Regular Play"
+   },
+   "xg": 0.052810507297727426
+  },
+  {
+   "inputs": {
+    "distance_m": 16.26794124958655,
+    "log_distance": 2.8488516754165696,
+    "angle_rad": 0.3844677262057218,
+    "opponents_in_cone": 3.0,
+    "opponents_within_5m": 1.0,
+    "nearest_opponent_m": 1.7512892076664137,
+    "keeper_dist_to_goal_m": 2.483198862410695,
+    "is_header": 0.0,
+    "is_first_time": 1.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 1.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Volley",
+    "play_pattern": "From Corner"
+   },
+   "xg": 0.0305301694126451
+  },
+  {
+   "inputs": {
+    "distance_m": 16.750732861247855,
+    "log_distance": 2.876426803026726,
+    "angle_rad": 0.4193199725477531,
+    "opponents_in_cone": 2.0,
+    "opponents_within_5m": 2.0,
+    "nearest_opponent_m": 1.6601539419918512,
+    "keeper_dist_to_goal_m": 1.6561668868035202,
+    "is_header": 0.0,
+    "is_first_time": 0.0,
+    "is_open_goal": 0.0,
+    "is_after_dribble": 0.0,
+    "is_under_pressure": 0.0,
+    "keeper_in_cone": 1.0,
+    "shot_type": "Open Play",
+    "technique": "Volley",
+    "play_pattern": "From Throw In"
+   },
+   "xg": 0.0469267886226593
   }
  ]
 }
