@@ -90,3 +90,35 @@ export async function searchPlayers(f: SearchFilters): Promise<{ rows: PlayerRow
     })),
   };
 }
+
+export type PlayerHit = {
+  slug: string;
+  name: string;
+  team: string | null;
+  competition: string;
+  position: string;
+  minutes: number;
+};
+
+/** Typeahead for the compare picker: best-known player-seasons first. */
+export async function quickSearch(q: string, limit = 8): Promise<PlayerHit[]> {
+  const term = q.trim().slice(0, 60);
+  if (term.length < 2) return [];
+  const rows = await query<PlayerHit>(
+    `
+    select ${SLUG_SQL("f.player_season_key")} as slug, p.display_name as name, t.team_name as team,
+           c.label as competition, f.scouting_position as position, f.minutes_played as minutes
+    from marts.fct_player_season f
+    join marts.dim_player p using (player_key)
+    join marts.dim_competition c using (competition_season_key)
+    left join marts.dim_team t on t.team_key = f.team_key
+    where strip_accents(p.display_name) ilike strip_accents($q)
+       or strip_accents(p.player_name) ilike strip_accents($q)
+    order by (strip_accents(p.display_name) ilike strip_accents($prefix)) desc,
+             f.minutes_played desc
+    limit $limit
+    `,
+    { q: `%${term}%`, prefix: `${term}%`, limit },
+  );
+  return rows.map((r) => ({ ...r, minutes: Number(r.minutes) }));
+}

@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/players", label: "Players", icon: Users, ready: true },
-  { href: "/compare", label: "Compare", icon: Columns2, ready: false },
+  { href: "/compare", label: "Compare", icon: Columns2, ready: true },
   { href: "/matches", label: "Matches", icon: CalendarDays, ready: false },
   { href: "/cv-lab", label: "CV lab", icon: Video, ready: false },
   { href: "/pipeline", label: "Pipeline", icon: Activity, ready: false },

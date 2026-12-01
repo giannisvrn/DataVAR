@@ -5,7 +5,7 @@ import { GROUP_COLOR, SEARCH_METRICS, positionShort } from "@/lib/metrics";
 import { listCompetitions, searchPlayers, type PlayerRow } from "@/lib/players";
 import { PAGE_SIZE, parseFilters, toQueryString, type SearchFilters } from "@/lib/search-params";
 import { cn } from "@/lib/cn";
-import { ClearFilters, PendingRegion, ResultCount, SearchControls, SearchFrame, SortHeader } from "./search-controls";
+import { ClearFilters, CompareBar, CompareCheckbox, PendingRegion, ResultCount, SearchControls, SearchFrame, SortHeader } from "./search-controls";
 
 const nf = new Intl.NumberFormat("en-GB");
 
@@ -46,6 +46,7 @@ export async function PlayerSearch({ searchParams }: { searchParams: PageProps<"
 
         {pages > 1 && <Pagination filters={filters} pages={pages} />}
       </section>
+      <CompareBar />
     </SearchFrame>
   );
 }
@@ -53,13 +54,16 @@ export async function PlayerSearch({ searchParams }: { searchParams: PageProps<"
 function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[980px] border-collapse text-sm">
+      <table className="w-full min-w-[1020px] border-collapse text-sm">
         <caption className="sr-only">
           Players with per-90 values and percentiles within their position. Use the column buttons to sort.
         </caption>
         <thead>
           <tr className="border-b border-line text-left">
-            <th scope="col" className="w-10 px-3 py-2.5 text-right text-xs font-medium text-ink-3">
+            <th scope="col" className="w-10 pl-2">
+              <span className="sr-only">Select to compare</span>
+            </th>
+            <th scope="col" className="w-8 py-2.5 pr-3 text-right text-xs font-medium text-ink-3">
               #
             </th>
             <SortHeader sortKey="name" label="Player" align="left" sticky />
@@ -75,7 +79,10 @@ function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.player_season_key} className="group border-b border-line last:border-0 hover:bg-surface-2">
-              <td className="tnum px-3 py-2.5 text-right text-xs text-ink-3">{offset + i + 1}</td>
+              <td className="pl-2">
+                <CompareCheckbox slug={r.slug} name={r.name} />
+              </td>
+              <td className="tnum py-2.5 pr-3 text-right text-xs text-ink-3">{offset + i + 1}</td>
               <td className="sticky left-0 z-10 max-w-[260px] bg-surface px-3 py-2 group-hover:bg-surface-2">
                 <Link
                   href={`/players/${r.slug}`}

@@ -28,6 +28,10 @@
   --g2: #c3a6ff;
   --g3: #ffb45e;
   --g4: #5ee0a0;
+  /* compared players: first, second, third */
+  --p1: #5bc8ff;
+  --p2: #ffb45e;
+  --p3: #c3a6ff;
   --pitch: #0a1424;
   --pitch-2: #0d182b;
   --pitch-line: #33445f;
@@ -58,6 +62,9 @@
   --g2: #7b57d6;
   --g3: #c9700c;
   --g4: #12935c;
+  --p1: #0b6fb8;
+  --p2: #b45f06;
+  --p3: #7b57d6;
   --pitch: #dfe7f0;
   --pitch-2: #e7edf5;
   --pitch-line: #93a6bd;
@@ -86,6 +93,9 @@
   --color-g2: var(--g2);
   --color-g3: var(--g3);
   --color-g4: var(--g4);
+  --color-p1: var(--p1);
+  --color-p2: var(--p2);
+  --color-p3: var(--p3);
   --color-pitch: var(--pitch);
   --color-pitch-2: var(--pitch-2);
   --color-pitch-line: var(--pitch-line);

@@ -1,17 +1,24 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronDown, LoaderCircle, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Columns2, LoaderCircle, Search, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import type { Competition } from "@/lib/players";
 import { MINUTE_OPTIONS, POSITIONS } from "@/lib/metrics";
 import { DEFAULT_FILTERS, toQueryString, type SearchFilters, type SortKey } from "@/lib/search-params";
 import { cn } from "@/lib/cn";
+import { MAX_COMPARE, compareHref } from "@/lib/compare-params";
+
+type Picked = { slug: string; name: string };
 
 type Ctx = {
   filters: SearchFilters;
   pending: boolean;
   update: (patch: Partial<SearchFilters>) => void;
+  picked: Picked[];
+  toggle: (p: Picked) => void;
+  clearPicked: () => void;
 };
 
 const SearchCtx = createContext<Ctx | null>(null);
@@ -28,6 +35,19 @@ export function SearchFrame({ filters, children }: { filters: SearchFilters; chi
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
+  // Kept across filter changes, so players can be picked from several searches.
+  const [picked, setPicked] = useState<Picked[]>([]);
+  const toggle = useCallback(
+    (p: Picked) =>
+      setPicked((cur) =>
+        cur.some((x) => x.slug === p.slug)
+          ? cur.filter((x) => x.slug !== p.slug)
+          : cur.length < MAX_COMPARE
+            ? [...cur, p]
+            : cur,
+      ),
+    [],
+  );
 
   const update = useCallback(
     (patch: Partial<SearchFilters>) => {
@@ -37,7 +57,11 @@ export function SearchFrame({ filters, children }: { filters: SearchFilters; chi
     [filters, pathname, router],
   );
 
-  return <SearchCtx.Provider value={{ filters, pending, update }}>{children}</SearchCtx.Provider>;
+  return (
+    <SearchCtx.Provider value={{ filters, pending, update, picked, toggle, clearPicked: () => setPicked([]) }}>
+      {children}
+    </SearchCtx.Provider>
+  );
 }
 
 const label = "caps mb-1.5 block text-[12px] font-semibold text-ink-3";
@@ -265,5 +289,82 @@ export function SortHeader({
         <Arrow aria-hidden className={cn("size-3.5", !active && "invisible")} strokeWidth={2} />
       </button>
     </th>
+  );
+}
+
+export function CompareCheckbox({ slug, name }: { slug: string; name: string }) {
+  const { picked, toggle } = useSearch();
+  const on = picked.some((p) => p.slug === slug);
+  const full = !on && picked.length >= MAX_COMPARE;
+  return (
+    <label
+      className={cn("grid size-8 place-items-center rounded", full ? "cursor-not-allowed" : "cursor-pointer hover:bg-surface-2")}
+      title={full ? `You can compare up to ${MAX_COMPARE} players` : on ? "Remove from comparison" : "Add to comparison"}
+    >
+      <input
+        type="checkbox"
+        checked={on}
+        disabled={full}
+        onChange={() => toggle({ slug, name })}
+        aria-label={`Compare ${name}`}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden
+        className="grid size-[18px] place-items-center rounded-sm border border-ink-3 transition-colors duration-150 peer-checked:border-accent peer-checked:bg-accent peer-disabled:opacity-40 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+      >
+        {on && <Check className="size-3.5 text-accent-ink" strokeWidth={3} />}
+      </span>
+    </label>
+  );
+}
+
+export function CompareBar() {
+  const { picked, toggle, clearPicked } = useSearch();
+  if (!picked.length) return null;
+  return (
+    <div
+      role="region"
+      aria-label="Players to compare"
+      className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(16px,env(safe-area-inset-bottom))] lg:left-[224px]"
+    >
+      <div className="flex w-full max-w-[760px] flex-wrap items-center gap-2 rounded border border-line bg-surface-2 p-2 pl-3 shadow-2xl shadow-black/40">
+        <ul className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+          {picked.map((p, i) => (
+            <li key={p.slug} className="flex items-center gap-1.5 rounded-sm border border-line bg-surface py-1 pr-1 pl-2 text-sm">
+              <i aria-hidden className="inline-block size-2 rounded-full" style={{ background: `var(--p${i + 1})` }} />
+              <span className="max-w-[160px] truncate">{p.name}</span>
+              <button
+                type="button"
+                onClick={() => toggle(p)}
+                aria-label={`Remove ${p.name}`}
+                className="grid size-6 cursor-pointer place-items-center rounded-sm text-ink-3 hover:bg-surface-2 hover:text-ink"
+              >
+                <X aria-hidden className="size-3.5" strokeWidth={2} />
+              </button>
+            </li>
+          ))}
+          {picked.length < 2 && <li className="self-center text-xs text-ink-3">Pick one more to compare</li>}
+        </ul>
+        <button
+          type="button"
+          onClick={clearPicked}
+          className="caps h-9 cursor-pointer rounded px-3 text-[13px] font-semibold text-ink-3 hover:bg-surface hover:text-ink"
+        >
+          Clear
+        </button>
+        <Link
+          href={compareHref(picked.map((p) => p.slug))}
+          aria-disabled={picked.length < 2}
+          className={cn(
+            "caps inline-flex h-9 items-center gap-2 rounded bg-accent px-4 text-[13.5px] font-semibold text-accent-ink transition-[filter] duration-150 hover:brightness-110",
+            picked.length < 2 && "pointer-events-none opacity-45",
+          )}
+        >
+          <Columns2 aria-hidden className="size-4" strokeWidth={1.8} />
+          Compare {picked.length}
+        </Link>
+      </div>
+    </div>
   );
 }

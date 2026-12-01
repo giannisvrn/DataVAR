@@ -36,7 +36,7 @@ function Lines() {
   );
 }
 
-export function ShotMap({ shots }: { shots: Shot[] }) {
+export function ShotMap({ shots, color = "var(--accent)" }: { shots: Shot[]; color?: string }) {
   const onPitch = shots.filter((s) => s.x >= 105 - D);
   const goals = shots.filter((s) => s.is_goal).length;
   const xg = shots.reduce((a, s) => a + s.xg, 0);
@@ -62,7 +62,7 @@ export function ShotMap({ shots }: { shots: Shot[] }) {
             r={(0.55 + Math.sqrt(s.xg) * 3.1).toFixed(2)}
             data-tip={`${s.match} · ${Math.floor(s.minute) + 1}' · ${s.xg.toFixed(2)} xG · ${RESULT[s.result] ?? s.result}${s.body_part ? `, ${BODY[s.body_part] ?? ""}` : ""}`}
             className="cursor-pointer transition-opacity duration-150 hover:opacity-100"
-            fill={s.is_goal ? "var(--accent)" : "none"}
+            fill={s.is_goal ? color : "none"}
             stroke={s.is_goal ? "var(--surface)" : "var(--ink-3)"}
             strokeWidth={s.is_goal ? 0.25 : 0.28}
             opacity={s.is_goal ? 1 : 0.85}

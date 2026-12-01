@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Columns2 } from "lucide-react";
+import { compareHref } from "@/lib/compare-params";
 import { notFound } from "next/navigation";
 import { Pizza } from "@/components/charts/pizza";
 import { ShotMap } from "@/components/charts/shot-map";
@@ -144,10 +146,10 @@ export async function Profile({ params }: { params: PageProps<"/players/[slug]">
         {similar.length ? (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {similar.map((s) => (
-              <li key={s.slug} className="min-w-0">
+              <li key={s.slug} className="relative min-w-0">
                 <Link
                   href={`/players/${s.slug}`}
-                  className="grid h-full grid-cols-[minmax(0,1fr)_auto] content-start gap-x-3 gap-y-2 rounded border border-line px-3 py-3 transition-colors duration-150 hover:border-ink-3 hover:bg-surface-2"
+                  className="grid h-full grid-cols-[minmax(0,1fr)_auto] content-start gap-x-3 gap-y-2 rounded border border-line px-3 pt-3 pb-11 transition-colors duration-150 hover:border-ink-3 hover:bg-surface-2"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-medium">{s.name}</span>
@@ -169,6 +171,14 @@ export async function Profile({ params }: { params: PageProps<"/players/[slug]">
                       </span>
                     ))}
                   </span>
+                </Link>
+                <Link
+                  href={compareHref([p.slug, s.slug])}
+                  aria-label={`Compare ${p.name} with ${s.name}`}
+                  className="caps absolute right-2 bottom-2 inline-flex h-8 items-center gap-1.5 rounded px-2 text-[12px] font-semibold text-accent-text transition-colors duration-150 hover:bg-accent-soft"
+                >
+                  <Columns2 aria-hidden className="size-3.5" strokeWidth={1.8} />
+                  Compare
                 </Link>
               </li>
             ))}
@@ -259,8 +269,16 @@ function Header({ p, seasons }: { p: PlayerSeason; seasons: Awaited<ReturnType<t
             </p>
           </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-3 md:max-w-[46%] md:items-end">
+          <Link
+            href={compareHref([p.slug])}
+            className="caps inline-flex h-10 w-fit items-center gap-2 rounded bg-accent px-4 text-[14px] font-semibold text-accent-ink transition-[filter] duration-150 hover:brightness-110"
+          >
+            <Columns2 aria-hidden className="size-4" strokeWidth={1.8} />
+            Compare
+          </Link>
         {seasons.length > 1 && (
-          <nav aria-label="Seasons" className="flex min-w-0 flex-wrap gap-1.5 md:max-w-[46%] md:justify-end">
+          <nav aria-label="Seasons" className="flex min-w-0 flex-wrap gap-1.5 md:justify-end">
             {seasons.map((s) => (
               <Link
                 key={s.slug}
@@ -274,6 +292,7 @@ function Header({ p, seasons }: { p: PlayerSeason; seasons: Awaited<ReturnType<t
             ))}
           </nav>
         )}
+        </div>
       </div>
       <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-5">
         {kpis.map((k) => (
