@@ -19,7 +19,7 @@ Audience: club data teams (FC Copenhagen, Brøndby, FC Nordsjælland, FC Midtjyl
 - Deadline: everything public by 22 January 2027.
 - The CV work stops on 14 January wherever it has got to. A working pipeline with documented limits is worth more than an unfinished one.
 - Open data only (see the data table). Credit the providers.
-- Skills: design-taste-frontend for every UI change, humanizer for every piece of prose people will read. Details in `CLAUDE.md`.
+- Skills: humanizer for every piece of prose people will read. Details in `CLAUDE.md`.
 
 ## Architecture
 
@@ -40,7 +40,7 @@ Our CV pipeline ──────┘    (one format)            staging → mar
 | Football models | `socceraction` (VAEP, xT), scikit-learn (own xG) | The standard libraries |
 | Orchestration | Dagster | Asset-based, with checks and a UI worth showing in screenshots |
 | Serving | Postgres on Supabase | I already know it; the app only reads finished marts |
-| App | Next.js 16, shadcn/ui (via MCP), Recharts, custom SVG pitch | |
+| App | Next.js 16, Recharts, custom SVG pitch | |
 | Static charts | `mplsoccer` | For the write-up |
 | CV | `ultralytics` YOLO, `supervision` (ByteTrack), OpenCV | |
 | Deploy | Vercel (app), GitHub Actions (CI, scheduled pipeline run) | |
@@ -92,23 +92,14 @@ football-data-platform/
 
 ## The app
 
-Design direction: calm, dense with data, premium, like the scouting tools clubs pay for. No neon, gradients or betting-site styling.
-
 | Page | Contents |
 |---|---|
-| Player search | Filter by competition, position, age, minutes and any metric; sortable table; quick compare. Visual reference: the Dribbble shot below |
+| Player search | Filter by competition, position, age, minutes and any metric; sortable table; quick compare |
 | Player profile | Percentile radar, shot map, pass and carry maps, VAEP over time, similar players |
 | Compare | Two or three players side by side |
 | Match | Shot map, xG timeline, and a tracking replay with pitch control for matches with tracking data |
 | CV lab | Original video next to the 2D reconstruction, with accuracy numbers and known failure cases |
 | Pipeline | Last runs, row counts, data-quality results, lineage screenshot. This page is for data engineering recruiters |
-
-### Design references
-
-- Primary visual reference: [Football scouting search results](https://dribbble.com/shots/21653300-Football-scouting-search-results) (piotrkadesign on Dribbble). Same designer: [Football Academies search with map](https://dribbble.com/shots/23967557-Football-Academies-Search-page-w-map) and the Football Manager redesigns.
-- Functional reference: [Hudl StatsBomb platform](https://www.hudl.com/products/statsbomb/platform).
-- Base code: [next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter), with components and blocks from the shadcn MCP.
-- [ ] Save screenshots of the Dribbble shots in `app/design-refs/` (I couldn't load them automatically)
 
 ## CV pipeline
 
@@ -136,9 +127,9 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] `fct_player_season` with percentiles, and `player_similarity`
 
 ### Week 3 (15-21 Dec): app
-- [x] Next.js app from the starter; shadcn MCP connected; design-taste-frontend loaded
+- [ ] Next.js app
 - [ ] Marts published to Supabase Postgres
-- [x] Player search page
+- [ ] Player search page
 - [ ] Player profile page (radar, shot map, pass map, similar players)
 - [ ] Compare page
 - [ ] Pipeline status page
