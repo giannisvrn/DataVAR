@@ -1,0 +1,83 @@
+name: Weekly pipeline
+
+# Runs the Dagster job (load providers, value actions, dbt build and tests),
+# records the run for the app's pipeline page, and publishes to Supabase.
+# Open data changes rarely, so weekly is enough; keepalive.yml stops Supabase
+# from pausing in between.
+
+on:
+  schedule:
+    - cron: "0 4 * * 1" # Mondays 04:00 UTC (05:00 or 06:00 in Copenhagen)
+  workflow_dispatch:
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    # The first run downloads every provider from scratch; later runs only
+    # fetch what changed, because raw and derived files are cached.
+    timeout-minutes: 330
+    env:
+      FDP_DATA_DIR: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Free disk space
+        # A full load needs about 15 GB; the runner image ships with SDKs we don't use.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Restore pipeline state
+        # Raw Parquet, derived actions, trained models and Dagster's run history.
+        # Loaders skip matches whose raw files exist, so downloads aren't cached.
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            data/derived
+            data/models
+            data/dagster
+          key: pipeline-state-${{ github.run_id }}
+          restore-keys: pipeline-state-
+
+      - name: Run the daily_refresh job
+        id: job
+        run: >-
+          uv run fdp dagster job execute
+          -m football_pipeline.definitions -j daily_refresh
+          --tags '{"fdp/trigger": "github-actions"}'
+
+      - name: Record the run for the pipeline page
+        # Runs after a failure too, so the app shows what broke.
+        if: always() && steps.job.outcome != 'skipped'
+        run: uv run fdp status sync
+
+      - name: Publish to Supabase
+        if: always() && steps.job.outcome != 'skipped'
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "Add the SUPABASE_DATABASE_URL repository secret."; exit 1; }
+          uv run fdp publish
+
+      - name: Save pipeline state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            data/derived
+            data/models
+            data/dagster
+          key: pipeline-state-${{ github.run_id }}

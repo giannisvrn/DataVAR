@@ -29,6 +29,15 @@ const LAYER_LABEL: Record<string, string> = {
   derived: "Python assets",
 };
 
+const TRIGGER_LABEL: Record<string, string> = {
+  schedule: "scheduled",
+  "github-actions": "GitHub Actions",
+  sensor: "sensor",
+  retry: "retry",
+  manual: "manual",
+};
+const triggerLabel = (t: string) => TRIGGER_LABEL[t] ?? t;
+
 function duration(s: number | null) {
   if (s == null) return "–";
   if (s < 60) return `${Math.round(s)} s`;
@@ -180,7 +189,7 @@ function LastRun({ last, now, next }: { last: Run; now: number; next: { label: s
             {last.started_at ? (
               <>
                 Started <time dateTime={last.started_at}>{whenLong.format(new Date(last.started_at))}</time> ({ago(last.started_at, now)}) ·
-                ran for {duration(last.duration_s)} · {last.trigger === "schedule" ? "scheduled" : last.trigger}
+                ran for {duration(last.duration_s)} · {triggerLabel(last.trigger)}
               </>
             ) : (
               "Start time not recorded"
@@ -311,7 +320,7 @@ function RunTable({ runs, now }: { runs: Run[]; now: number }) {
               <td className="py-2.5 pr-3">
                 <span className="block whitespace-nowrap">{r.started_at ? when.format(new Date(r.started_at)) : "–"}</span>
                 <span className="block text-xs text-ink-3">
-                  {ago(r.started_at, now)} · {r.trigger} · <span className="font-mono">{r.run_id.slice(0, 8)}</span>
+                  {ago(r.started_at, now)} · {triggerLabel(r.trigger)} · <span className="font-mono">{r.run_id.slice(0, 8)}</span>
                 </span>
               </td>
               <td className="py-2.5 pl-3 text-right">

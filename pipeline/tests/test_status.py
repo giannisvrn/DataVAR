@@ -83,6 +83,19 @@ def test_sync_status_copies_runs_checks_counts_and_lineage(tmp_path: Path) -> No
     assert "dagster_version" in info and "synced_at" in info
 
 
+def test_trigger_tag_names_who_started_the_run(tmp_path: Path) -> None:
+    warehouse = _warehouse(tmp_path)
+    with dg.DagsterInstance.ephemeral() as instance:
+        job = defs.get_job_def("daily_refresh")
+        assert job.execute_in_process(
+            instance=instance, tags={"fdp/trigger": "github-actions"}
+        ).success
+        status.sync_status(instance, warehouse, defs)
+
+    con = duckdb.connect(str(warehouse), read_only=True)
+    assert con.execute("select trigger from ops.pipeline_runs").fetchall() == [("github-actions",)]
+
+
 def test_failed_run_is_recorded_with_its_step(tmp_path: Path) -> None:
     @dg.asset(key=["marts", "broken"])
     def broken() -> None:

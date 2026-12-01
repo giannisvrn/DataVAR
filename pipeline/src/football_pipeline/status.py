@@ -119,6 +119,10 @@ def _ts(epoch: float | None) -> datetime | None:
 
 
 def _trigger(tags: dict[str, str]) -> str:
+    # Runs started outside Dagster's scheduler say who started them with this tag,
+    # e.g. the weekly GitHub Actions workflow sets fdp/trigger=github-actions.
+    if "fdp/trigger" in tags:
+        return tags["fdp/trigger"]
     if "dagster/parent_run_id" in tags:
         return "retry"
     if "dagster/schedule_name" in tags:
