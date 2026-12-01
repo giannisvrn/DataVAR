@@ -1,23 +1,22 @@
 # DataVAR: spec and checklist
 
-DataVAR is data plus VAR, the video assistant referee: the project turns match video into data and reviews it. The app runs at the free Vercel address until there's a reason to buy a domain.
+DataVAR is data plus VAR, the video assistant referee: the project reviews football with data. The app runs at the free Vercel address until there's a reason to buy a domain.
 
 ## Why this exists
 
 I'm moving to Copenhagen on 22 January 2027 for an MSc and want a job in football: data engineer, data analyst or software engineer at a club, at Veo, at Better Collective or similar. My CV already shows the data engineering. This project shows I understand football data.
 
-The project follows one line: match video → tracking data → pipeline → analysis.
+The project follows one line: open event and tracking data → pipeline → analysis.
 
 - The platform loads open football data from several providers into one model, runs it on a schedule with tests, and serves a scouting app.
-- The CV pipeline turns footage of a match I film myself into tracking data in the same format, and the platform loads it like any other provider.
-- The write-up shows both, with one short scouting example built from the app.
+- The write-up explains how it's built, with one short scouting example from the app.
 
 Audience: club data teams (FC Copenhagen, Brøndby, FC Nordsjælland, FC Midtjylland), Veo, Better Collective. Each should be able to see in two minutes how I'd be useful to them.
 
 ## Hard rules
 
 - Deadline: the live app and the write-up public by 22 January 2027. The GitHub repo stays private (decided 1 December); recruiters who want the code get read access as collaborators.
-- The CV work stops on 14 January wherever it has got to. A working pipeline with documented limits is worth more than an unfinished one.
+- No computer vision. A CV pipeline (tracking from phone footage of a match I'd film, measured on SoccerNet) was planned and dropped on 1 December to keep the scope to what's built.
 - Open data only (see the data table). Credit the providers.
 - Skills: humanizer for every piece of prose people will read. Details in `CLAUDE.md`.
 
@@ -26,8 +25,8 @@ Audience: club data teams (FC Copenhagen, Brøndby, FC Nordsjælland, FC Midtjyl
 ```
 StatsBomb open data ──┐
 SkillCorner open data ┤
-Metrica sample data ──┼─► kloppy ─► raw Parquet ─► dbt (DuckDB) ─► marts ─► Postgres ─► Next.js app
-Our CV pipeline ──────┘    (one format)            staging → marts     (Supabase)
+Metrica sample data ──┴─► kloppy ─► raw Parquet ─► dbt (DuckDB) ─► marts ─► Postgres ─► Next.js app
+                           (one format)            staging → marts     (Supabase)
                                    ▲
                          Dagster runs it all: schedules, retries, asset checks
 ```
@@ -42,8 +41,7 @@ Our CV pipeline ──────┘    (one format)            staging → mar
 | Serving | Postgres on Supabase | I already know it; the app only reads finished marts |
 | App | Next.js 16, Recharts, custom SVG pitch | |
 | Static charts | `mplsoccer` | For the write-up |
-| CV | `ultralytics` YOLO, `supervision` (ByteTrack), OpenCV | |
-| Deploy | Vercel (app), GitHub Actions (CI, scheduled pipeline run) | |
+| Deploy | Vercel (app), GitHub Actions (CI, Supabase keep-alive) | |
 
 ## Repo layout
 
@@ -52,7 +50,6 @@ DataVAR/
 ├── CLAUDE.md, SPEC.md, README.md
 ├── pipeline/        Python: loaders, Dagster definitions, xG model
 │   └── dbt/         dbt project (staging, intermediate, marts)
-├── cv/              detection, tracking, team split, homography, export
 ├── app/             Next.js app
 ├── analysis/        notebooks and mplsoccer figures for the write-up
 └── data/            gitignored: raw downloads, Parquet, DuckDB file
@@ -63,10 +60,8 @@ DataVAR/
 | Source | What it gives | Use | Check before using |
 |---|---|---|---|
 | [StatsBomb open data](https://github.com/statsbomb/open-data) | Event data for several full competitions, 360 freeze-frames for some | Main event data: xG, xT, VAEP, player profiles | Licence terms and attribution format |
-| [SkillCorner open data](https://github.com/SkillCorner/opendata) | Broadcast tracking data for a small set of matches | Tracking features, pitch control, target format for CV output | Checked 1 Dec: 20 A-League 2024/25 matches at 10 fps, MIT licence |
+| [SkillCorner open data](https://github.com/SkillCorner/opendata) | Broadcast tracking data for a small set of matches | Tracking features, replays, physical stats | Checked 1 Dec: 20 A-League 2024/25 matches at 10 fps, MIT licence |
 | [Metrica sample data](https://github.com/metrica-sports/sample-data) | A few anonymised matches with events and tracking | Second tracking provider, proves the format work | |
-| [SoccerNet](https://www.soccer-net.org/) tracking | Labelled video clips | Measuring the CV pipeline's accuracy | Requires signing their NDA |
-| Our own footage | Phone video of an amateur match | CV demo, Veo-style single camera | Ask the players before publishing |
 
 ## Data model (marts)
 
@@ -101,7 +96,6 @@ DataVAR/
 | Player profile | Percentile radar, shot map, pass and carry maps, VAEP over time, similar players |
 | Compare | Two or three players side by side |
 | Match | Shot map, xG timeline, and a tracking replay with pitch control for matches with tracking data |
-| CV lab | Original video next to the 2D reconstruction, with accuracy numbers and known failure cases |
 | Pipeline | Last runs, row counts, data-quality results, lineage screenshot. This page is for data engineering recruiters |
 
 ### Design system: Floodlight
@@ -114,17 +108,6 @@ Picked on 1 December 2026 from four directions ([comparison page](https://claude
 - Percentiles: a pizza chart in those four groups, next to a table of per-90 values and percentiles. Distribution strips (the player against the whole position group) are an option for the profile page.
 - Rules: a 4 px spacing grid, Lucide icons at 1.8 px stroke, 4 px corners, text contrast of at least 4.5:1 in both themes, visible keyboard focus, and 150 to 200 ms transitions that switch off with reduced motion.
 - Tokens live in `app/src/app/globals.css`. Components take colours from tokens, never raw hex.
-
-## CV pipeline
-
-1. Detection: YOLO fine-tuned for players, goalkeepers, referees and the ball. Training runs on free Colab or Kaggle GPUs; inference runs on the Mac.
-2. Tracking: ByteTrack via `supervision`. Keep IDs stable through occlusions where possible and log ID switches.
-3. Teams: cluster shirt colours from player crops. Detect referees separately.
-4. Pitch mapping: detect pitch keypoints or lines and fit a homography for each frame, or for each segment with a fixed camera.
-5. Export: write tracking data in a format kloppy can read and load it through the normal pipeline.
-6. Evaluation: HOTA and MOTA with TrackEval on SoccerNet clips. Publish the numbers and the failure cases.
-
-Footage: film one amateur or 5-a-side match from a high, fixed position, landscape, at 1080p and 30 fps or better, with the whole pitch in view if possible.
 
 ## Checklist
 
@@ -154,24 +137,10 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Keep-alive on GitHub Actions every 3 days (`keepalive.yml`): a query against Supabase so the free project never pauses, plus a check of four live pages. Data is refreshed by hand: run the Dagster job locally, then `fdp status sync` and `fdp publish`. A weekly GitHub run was tried and dropped: valuation alone peaks at 8 GB, more than the hosted runner has
 - [x] Deployed on Vercel, with a provider credit in the footer: https://datavar-app.vercel.app (fra1, next to Supabase in Frankfurt)
 
-### Weeks 4-5 (22 Dec to 4 Jan): CV pipeline
-- [ ] Film one match (ask the players first)
-- [ ] SoccerNet NDA signed and tracking data downloaded
-- [ ] Detection fine-tuned and evaluated
-- [ ] Tracking and team split
-- [ ] Homography to pitch coordinates
-- [ ] Export to the kloppy-readable format
-
-### Week 6 (5-14 Jan): connect and measure
-- [ ] CV output loaded through Dagster as a fourth provider
-- [ ] `fct_physical_match` for the filmed match
+### Weeks 4-6 (22 Dec to 14 Jan): match pages and tracking
 - [x] `fct_physical_match` for the SkillCorner and Metrica matches: distance, high-speed running, sprints and top speed per player, from tracking resampled to 5 Hz. Glitch steps above 10 m/s dropped, sprints counted with hysteresis, top speed held for a second. Per 90 is per tracked minute: SkillCorner's broadcast tracking covers about three quarters of a match
 - [x] Replay clips: up to 8 key moments per tracked match (the ball entering a box), 15 seconds at 5 Hz each, packed as JSON (`fct_replay_clips`, 183 clips, 4.6 MB). A test checks every track has one position per sample
 - [x] Match pages: a match list, and per match the score, xG timeline, shot map and top players by VAEP; tracking replay and physical stats where tracking exists
-- [ ] Match page with tracking replay for the filmed match
-- [ ] CV lab page
-- [ ] TrackEval numbers on SoccerNet, plus a failure-case gallery
-- [ ] 14 Jan: CV work stops here
 
 ### Week 7 (15-22 Jan): publish and apply
 - [ ] StatsBomb licence: put the StatsBomb logo wherever their data appears (app footer, write-up, figures). The licence asks for the logo, so a text credit isn't enough
@@ -195,7 +164,4 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - Every number in the write-up comes from the pipeline, and each model's known weak spots are written down.
 - Data providers are credited everywhere their data appears.
 
-## Open questions
-
-- Which amateur match to film, and when
 - Whether pitch control makes it in, or moves to after the move

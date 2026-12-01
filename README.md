@@ -116,10 +116,6 @@ analysis/    xG evaluation notebook and figures
 data/        git-ignored: raw Parquet, the DuckDB warehouse, Dagster's run history
 ```
 
-## Next
-
-A computer vision pipeline that turns video of a match filmed with one phone into tracking data in the same format, loaded by the pipeline like any other provider and measured against SoccerNet's labelled clips.
-
 ## Credits
 
 Event data: [StatsBomb open data](https://github.com/statsbomb/open-data), used under the StatsBomb Public Data User Agreement. Tracking data: [SkillCorner open data](https://github.com/SkillCorner/opendata) and [Metrica Sports sample data](https://github.com/metrica-sports/sample-data). The xG, xT, VAEP and similarity numbers come from this project's models, not from the providers.
