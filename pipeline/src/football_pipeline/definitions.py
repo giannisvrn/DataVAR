@@ -336,6 +336,41 @@ def football_dbt(context: dg.AssetExecutionContext, dbt: DbtCliResource) -> Iter
     yield from dbt.cli(["build"], context=context).stream()
 
 
+@dg.asset(
+    key=["derived", "xg_model_json"],
+    deps=[dg.AssetKey(["marts", "shot_xg"])],
+    group_name="derived",
+    kinds={"python", "json"},
+    description=(
+        "The logistic xG model as JSON for the app's xG playground: coefficients, "
+        "parity examples, out-of-fold scores against StatsBomb's xG, and real "
+        "conversion rates by pitch location."
+    ),
+)
+def xg_model_json() -> dg.MaterializeResult:
+    import json
+
+    from football_pipeline.paths import REPO_ROOT
+    from football_pipeline.xg import MODEL_VERSION
+    from football_pipeline.xg_export import build_app_model
+
+    model = build_app_model(
+        data_dir() / "warehouse.duckdb", data_dir() / "models" / f"{MODEL_VERSION}.joblib"
+    )
+    out = REPO_ROOT / "app" / "src" / "data" / "xg-model.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(model, indent=1) + "\n")
+    ev = model["evaluation"]
+    return dg.MaterializeResult(
+        metadata={
+            "path": str(out.relative_to(REPO_ROOT)),
+            "training_shots": model["training_shots"],
+            "brier_logistic": round(ev["brier"]["logistic"], 4),
+            "brier_statsbomb": round(ev["brier"]["statsbomb"], 4),
+        }
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Job, schedule, definitions
 # --------------------------------------------------------------------------- #
@@ -343,7 +378,8 @@ def football_dbt(context: dg.AssetExecutionContext, dbt: DbtCliResource) -> Iter
 daily_job = dg.define_asset_job(
     name="daily_refresh",
     selection=(
-        dg.AssetSelection.groups("ingest") | dg.AssetSelection.assets(action_values, football_dbt)
+        dg.AssetSelection.groups("ingest")
+        | dg.AssetSelection.assets(action_values, football_dbt, xg_model_json)
     ),
     description="Load every provider, then build and test the dbt project.",
     # Run-level retries (enabled in dagster.yaml) resume from the failed step.
@@ -399,7 +435,7 @@ def record_failure(context: dg.RunFailureSensorContext) -> dg.SkipReason | None:
 
 
 defs = dg.Definitions(
-    assets=[*INGEST_ASSETS.values(), *RAW_TABLE_SPECS, action_values, football_dbt],
+    assets=[*INGEST_ASSETS.values(), *RAW_TABLE_SPECS, action_values, football_dbt, xg_model_json],
     asset_checks=[c for p in INGEST_ASSETS for c in _ingest_checks(p)],
     jobs=[daily_job],
     schedules=[daily_schedule],

@@ -189,6 +189,28 @@ def dagster(ctx: typer.Context) -> None:
     raise typer.Exit(code=code)
 
 
+xg_app = typer.Typer(no_args_is_help=True, help="The xG model.")
+app.add_typer(xg_app, name="xg")
+
+
+@xg_app.command("export")
+def xg_export_cmd() -> None:
+    """Write the logistic xG model to app/src/data/xg-model.json for the xG playground."""
+    import json
+
+    from football_pipeline.paths import REPO_ROOT, data_dir
+    from football_pipeline.xg import MODEL_VERSION
+    from football_pipeline.xg_export import build_app_model
+
+    out = REPO_ROOT / "app" / "src" / "data" / "xg-model.json"
+    model = build_app_model(
+        data_dir() / "warehouse.duckdb", data_dir() / "models" / f"{MODEL_VERSION}.joblib"
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(model, indent=1) + "\n")
+    typer.echo(f"Wrote {out.relative_to(REPO_ROOT)} ({len(model['examples'])} parity examples).")
+
+
 status_app = typer.Typer(no_args_is_help=True, help="Pipeline status for the app.")
 app.add_typer(status_app, name="status")
 

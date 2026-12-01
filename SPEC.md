@@ -149,6 +149,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Pass and carry maps on the player profile (zone mart `fct_player_season_zones`, no raw events in the app)
 - [x] Compare page: up to three players, overlaid percentile radar, per-90 table, shot maps; reached from search, profiles and similar players
 - [x] Pipeline status page: last run and next run, run history, data-quality results per layer, row counts, interactive lineage from the asset graph
+- [x] xG playground: drag the shooter, keeper and defenders and watch our xG model (exported from Python, run in the browser) update, with the reasons. Export via `fdp xg export` or the `derived/xg_model_json` asset; parity tested in Python and in Node
 - [ ] Scheduled GitHub Actions run calls `fdp status sync` after the job, so the page updates without the Dagster daemon
 - [ ] Deployed on Vercel, with a provider credit in the footer
 

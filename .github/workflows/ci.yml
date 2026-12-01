@@ -90,5 +90,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Tests (xG model parity and shot geometry)
+        run: npm test
+
       - name: Build
         run: npm run build

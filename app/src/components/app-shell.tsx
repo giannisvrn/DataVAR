@@ -1,4 +1,4 @@
-import { Activity, Columns2, Users, Video, CalendarDays } from "lucide-react";
+import { Activity, CalendarDays, Columns2, Crosshair, Users, Video } from "lucide-react";
 import Link from "next/link";
 import { NavLink } from "@/components/nav-link";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const NAV = [
   { href: "/players", label: "Players", icon: Users, ready: true },
   { href: "/compare", label: "Compare", icon: Columns2, ready: true },
+  { href: "/xg", label: "xG playground", icon: Crosshair, ready: true },
   { href: "/matches", label: "Matches", icon: CalendarDays, ready: false },
   { href: "/cv-lab", label: "CV lab", icon: Video, ready: false },
   { href: "/pipeline", label: "Pipeline", icon: Activity, ready: true },
