@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { GROUP_COLOR, SEARCH_METRICS, positionShort } from "@/lib/metrics";
+import { GROUP_COLOR, METRICS, SEARCH_METRICS, formatMetric, ordinal, positionShort, type MetricKey } from "@/lib/metrics";
 import { listCompetitions, searchPlayers, type PlayerRow } from "@/lib/players";
 import { PAGE_SIZE, parseFilters, toQueryString, type SearchFilters } from "@/lib/search-params";
 import { cn } from "@/lib/cn";
@@ -31,7 +31,7 @@ export async function PlayerSearch({ searchParams }: { searchParams: PageProps<"
 
         <PendingRegion>
           {rows.length ? (
-            <ResultsTable rows={rows} offset={from - 1} />
+            <ResultsTable rows={rows} offset={from - 1} filters={filters} />
           ) : (
             <div className="flex flex-col items-center gap-3 px-4 py-16 text-center">
               <p className="caps text-xl font-semibold">No players match these filters</p>
@@ -51,7 +51,18 @@ export async function PlayerSearch({ searchParams }: { searchParams: PageProps<"
   );
 }
 
-function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
+function ResultsTable({ rows, offset, filters }: { rows: PlayerRow[]; offset: number; filters: SearchFilters }) {
+  // The six standard columns, plus any filtered or sorted metric that isn't one of them,
+  // so the table always shows why a player is in the list.
+  const base: MetricKey[] = SEARCH_METRICS.map((m) => m.key);
+  const extra = [...filters.metrics.map((m) => m.key), filters.sort]
+    .filter((k): k is MetricKey => k in METRICS && !base.includes(k as MetricKey))
+    .filter((k, i, arr) => arr.indexOf(k) === i);
+  // Filtered or sorted extras come first, next to the player, so they never scroll out of view.
+  const columns: MetricKey[] = [...extra, ...base];
+  const filtered = new Set(filters.metrics.map((m) => m.key));
+  const title = (k: MetricKey) => SEARCH_METRICS.find((m) => m.key === k)?.title ?? `${METRICS[k].label}${"unit" in METRICS[k] ? "" : " per 90"}`;
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[1020px] border-collapse text-sm">
@@ -71,8 +82,15 @@ function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
               Pos
             </th>
             <SortHeader sortKey="minutes" label="Min" />
-            {SEARCH_METRICS.map((m) => (
-              <SortHeader key={m.key} sortKey={m.key} label={m.label} title={m.title} color={GROUP_COLOR[m.group]} />
+            {columns.map((k) => (
+              <SortHeader
+                key={k}
+                sortKey={k}
+                label={SEARCH_METRICS.find((m) => m.key === k)?.label ?? METRICS[k].short}
+                title={title(k)}
+                color={GROUP_COLOR[METRICS[k].group]}
+                highlighted={filtered.has(k)}
+              />
             ))}
           </tr>
         </thead>
@@ -99,9 +117,9 @@ function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
                 {positionShort(r.position)}
               </td>
               <td className="tnum px-3 py-2.5 text-right text-ink-2">{nf.format(Math.round(r.minutes))}</td>
-              {SEARCH_METRICS.map((m) => (
-                <td key={m.key} className="px-2 py-2.5">
-                  <MetricCell value={r[m.key]} pct={r[`${m.key}_pct`]} color={GROUP_COLOR[m.group]} label={m.title} />
+              {columns.map((k) => (
+                <td key={k} className={cn("px-2 py-2.5", filtered.has(k) && "bg-accent-soft/40")}>
+                  <MetricCell metric={k} value={r[k]} pct={r[`${k}_pct`]} color={GROUP_COLOR[METRICS[k].group]} label={title(k)} />
                 </td>
               ))}
             </tr>
@@ -112,15 +130,27 @@ function ResultsTable({ rows, offset }: { rows: PlayerRow[]; offset: number }) {
   );
 }
 
-function MetricCell({ value, pct, color, label }: { value: number | null; pct: number | null; color: string; label: string }) {
+function MetricCell({
+  metric,
+  value,
+  pct,
+  color,
+  label,
+}: {
+  metric: MetricKey;
+  value: number | null;
+  pct: number | null;
+  color: string;
+  label: string;
+}) {
   const p = pct == null ? null : Math.round(pct);
   return (
     <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-      <span className="tnum text-ink">{value == null ? "–" : value.toFixed(2)}</span>
+      <span className="tnum text-ink">{formatMetric(metric, value)}</span>
       {p == null ? (
         <span className="w-[48px]" title="No percentile: under 900 minutes, or a competition outside the percentile pool" />
       ) : (
-        <span className="flex w-[48px] items-center gap-1.5" role="img" aria-label={`${label}: ${p}th percentile`}>
+        <span className="flex w-[48px] items-center gap-1.5" role="img" aria-label={`${label}: ${ordinal(p)} percentile`}>
           <span className="relative h-1.5 w-6 overflow-hidden rounded-full bg-surface-2 ring-1 ring-line ring-inset">
             <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.max(p, 3)}%`, background: color }} />
           </span>

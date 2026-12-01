@@ -143,7 +143,7 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Floodlight design system in the app: tokens, fonts, light and dark themes, shared components, app shell with provider credits
 - [x] App job back in CI (typecheck, lint, build)
 - [ ] Marts published to Supabase Postgres
-- [ ] Player search page (done: filters, sorting, quick compare; left: filter by any metric)
+- [x] Player search page: competition, position, minutes and up to three metric filters (percentile or per-90 value), sorting, quick compare. No age filter: StatsBomb open data has no birth dates
 - [x] Player profile page: percentile pizza and table, shot map, VAEP by match, similar players, season switcher
 - [x] Pass and carry maps on the player profile (zone mart `fct_player_season_zones`, no raw events in the app)
 - [x] Compare page: up to three players, overlaid percentile radar, per-90 table, shot maps; reached from search, profiles and similar players

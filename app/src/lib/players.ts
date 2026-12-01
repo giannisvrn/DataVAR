@@ -2,7 +2,7 @@ import "server-only";
 
 import { query } from "@/lib/db";
 import { SLUG_SQL } from "@/lib/profile";
-import { SEARCH_METRICS } from "@/lib/metrics";
+import { METRICS, type MetricKey } from "@/lib/metrics";
 import { PAGE_SIZE, type SearchFilters, type SortKey } from "@/lib/search-params";
 
 export type Competition = { key: string; label: string; players: number; hasPercentiles: boolean };
@@ -16,7 +16,9 @@ export type PlayerRow = {
   position: string;
   minutes: number;
   matches: number;
-} & Record<`${(typeof SEARCH_METRICS)[number]["key"]}` | `${(typeof SEARCH_METRICS)[number]["key"]}_pct`, number | null>;
+} & Record<MetricKey | `${MetricKey}_pct`, number | null>;
+
+const METRIC_KEYS = Object.keys(METRICS) as MetricKey[];
 
 export async function listCompetitions(): Promise<Competition[]> {
   const rows = await query<{ key: string; label: string; players: number | string; has_pct: boolean }>(`
@@ -34,11 +36,16 @@ export async function listCompetitions(): Promise<Competition[]> {
 const SORT_SQL: Record<SortKey, string> = {
   name: "name",
   minutes: "minutes",
-  ...(Object.fromEntries(SEARCH_METRICS.map((m) => [m.key, m.key])) as Record<(typeof SEARCH_METRICS)[number]["key"], string>),
+  ...(Object.fromEntries(METRIC_KEYS.map((k) => [k, k])) as Record<MetricKey, string>),
 };
 
 export async function searchPlayers(f: SearchFilters): Promise<{ rows: PlayerRow[]; total: number }> {
-  const metricCols = SEARCH_METRICS.map((m) => `f.${m.key}, f.${m.key}_pct`).join(",\n      ");
+  const metricCols = METRIC_KEYS.map((k) => `f.${k}, f.${k}_pct`).join(",\n        ");
+  // Metric keys come from the METRICS whitelist (parseFilters drops anything else);
+  // thresholds are bound as parameters.
+  const metricWhere = f.metrics
+    .map((m, i) => `and f.${m.mode === "pct" ? `${m.key}_pct` : m.key} >= $mf${i}`)
+    .join("\n        ");
   const order = `${SORT_SQL[f.sort]} ${f.dir === "asc" ? "asc" : "desc"} nulls last, name asc`;
   const params = {
     q: f.q ? `%${f.q}%` : "",
@@ -47,6 +54,7 @@ export async function searchPlayers(f: SearchFilters): Promise<{ rows: PlayerRow
     min: f.min,
     limit: PAGE_SIZE,
     offset: (f.page - 1) * PAGE_SIZE,
+    ...Object.fromEntries(f.metrics.map((m, i) => [`mf${i}`, m.min])),
   };
 
   const rows = await query<PlayerRow & { total: number | string }>(
@@ -71,6 +79,7 @@ export async function searchPlayers(f: SearchFilters): Promise<{ rows: PlayerRow
         and ($pos = '' or f.scouting_position = $pos)
         and ($q = '' or strip_accents(p.display_name) ilike strip_accents($q)
                       or strip_accents(coalesce(t.team_name, '')) ilike strip_accents($q))
+        ${metricWhere}
     )
     select *, count(*) over () as total
     from filtered

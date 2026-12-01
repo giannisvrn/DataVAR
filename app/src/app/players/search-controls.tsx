@@ -1,12 +1,20 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Check, ChevronDown, Columns2, LoaderCircle, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Columns2, LoaderCircle, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import type { Competition } from "@/lib/players";
-import { MINUTE_OPTIONS, POSITIONS } from "@/lib/metrics";
-import { DEFAULT_FILTERS, toQueryString, type SearchFilters, type SortKey } from "@/lib/search-params";
+import { GROUP_COLOR, GROUP_NAME, METRICS, MINUTE_OPTIONS, POSITIONS, ordinal, type MetricGroup, type MetricKey } from "@/lib/metrics";
+import {
+  DEFAULT_FILTERS,
+  MAX_METRIC_FILTERS,
+  PCT_PRESETS,
+  toQueryString,
+  type MetricFilter,
+  type SearchFilters,
+  type SortKey,
+} from "@/lib/search-params";
 import { cn } from "@/lib/cn";
 import { MAX_COMPARE, compareHref } from "@/lib/compare-params";
 
@@ -138,7 +146,253 @@ export function SearchControls({ competitions }: { competitions: Competition[] }
         </div>
       </div>
 
-      {!isDefault && <ClearFilters />}
+      <MetricFilters showClear={!isDefault} />
+    </div>
+  );
+}
+
+const GROUP_ORDER: MetricGroup[] = [1, 2, 3, 4, 0];
+const METRIC_KEYS = Object.keys(METRICS) as MetricKey[];
+
+function filterLabel(m: MetricFilter) {
+  const def = METRICS[m.key];
+  if (m.mode === "pct") return `${def.short} ≥ ${ordinal(m.min)} pct`;
+  return "unit" in def ? `${def.short} ≥ ${m.min}%` : `${def.short} ≥ ${m.min} per 90`;
+}
+
+/** Active metric filters as chips, plus a popover to add or edit one. */
+function MetricFilters({ showClear }: { showClear: boolean }) {
+  const { filters, update } = useSearch();
+  const [editing, setEditing] = useState<MetricKey | "new" | null>(null);
+
+  // Adding appends; editing replaces in place. Either way one filter per metric.
+  const save = (next: MetricFilter, replacing: MetricKey | "new") => {
+    const metrics =
+      replacing === "new"
+        ? [...filters.metrics.filter((m) => m.key !== next.key), next]
+        : filters.metrics.filter((m) => m.key !== next.key || m.key === replacing).map((m) => (m.key === replacing ? next : m));
+    update({ metrics: metrics.slice(0, MAX_METRIC_FILTERS) });
+    setEditing(null);
+  };
+
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2">
+      <span className="caps flex items-center gap-1.5 text-[12px] font-semibold text-ink-3">
+        <SlidersHorizontal aria-hidden className="size-3.5" strokeWidth={1.8} />
+        Metric filters
+      </span>
+      {filters.metrics.map((m) => (
+        <span key={m.key} className="relative">
+          <span className="flex h-8 items-center rounded border border-accent/60 bg-accent-soft text-[13px] text-ink">
+            <button
+              type="button"
+              onClick={() => setEditing(editing === m.key ? null : m.key)}
+              aria-expanded={editing === m.key}
+              title={`Edit: ${METRICS[m.key].label}`}
+              className="flex h-full cursor-pointer items-center gap-2 rounded-l pr-1.5 pl-2.5 hover:bg-accent/10"
+            >
+              <i aria-hidden className="inline-block size-2 rounded-[2px]" style={{ background: GROUP_COLOR[METRICS[m.key].group] }} />
+              <span className="tnum">{filterLabel(m)}</span>
+            </button>
+            <button
+              type="button"
+              aria-label={`Remove filter: ${filterLabel(m)}`}
+              onClick={() => update({ metrics: filters.metrics.filter((x) => x.key !== m.key) })}
+              className="grid h-full w-7 cursor-pointer place-items-center rounded-r text-ink-3 hover:bg-accent/10 hover:text-ink"
+            >
+              <X aria-hidden className="size-3.5" strokeWidth={2} />
+            </button>
+          </span>
+          {editing === m.key && (
+            <MetricFilterPopover initial={m} taken={filters.metrics.map((x) => x.key)} onCancel={() => setEditing(null)} onSave={(next) => save(next, m.key)} />
+          )}
+        </span>
+      ))}
+      {filters.metrics.length < MAX_METRIC_FILTERS ? (
+        <span className="relative">
+          <button
+            type="button"
+            onClick={() => setEditing(editing === "new" ? null : "new")}
+            aria-expanded={editing === "new"}
+            className="caps flex h-8 cursor-pointer items-center gap-1.5 rounded border border-dashed border-line px-2.5 text-[12.5px] font-semibold text-ink-2 transition-colors duration-150 hover:border-ink-3 hover:text-ink"
+          >
+            <Plus aria-hidden className="size-3.5" strokeWidth={2} />
+            Add metric filter
+          </button>
+          {editing === "new" && (
+            <MetricFilterPopover taken={filters.metrics.map((x) => x.key)} onCancel={() => setEditing(null)} onSave={(next) => save(next, "new")} />
+          )}
+        </span>
+      ) : (
+        <span className="text-xs text-ink-3">Up to {MAX_METRIC_FILTERS} metric filters</span>
+      )}
+      {showClear && (
+        <span className="sm:ml-auto">
+          <ClearFilters />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function MetricFilterPopover({
+  initial,
+  taken,
+  onCancel,
+  onSave,
+}: {
+  initial?: MetricFilter;
+  taken: MetricKey[];
+  onCancel: () => void;
+  onSave: (m: MetricFilter) => void;
+}) {
+  const firstFree = METRIC_KEYS.find((k) => !taken.includes(k)) ?? "vaep_per90";
+  const [key, setKey] = useState<MetricKey>(initial?.key ?? firstFree);
+  const [mode, setMode] = useState<"pct" | "value">(initial?.mode ?? "pct");
+  const [pct, setPct] = useState<number>(initial?.mode === "pct" ? initial.min : 90);
+  const [value, setValue] = useState<string>(initial?.mode === "value" ? String(initial.min) : "");
+  const panelRef = useRef<HTMLDivElement>(null);
+  const selectRef = useRef<HTMLSelectElement>(null);
+
+  // Latest onCancel without re-running the effects below on every parent render.
+  const cancelRef = useRef(onCancel);
+  useEffect(() => {
+    cancelRef.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    selectRef.current?.focus();
+    const onDown = (e: PointerEvent) => {
+      const wrapper = panelRef.current?.parentElement;
+      if (wrapper && !wrapper.contains(e.target as Node)) cancelRef.current();
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+
+  const num = Number(value);
+  const valueOk = value.trim() !== "" && Number.isFinite(num) && Math.abs(num) <= 1000;
+  const isPctUnit = "unit" in METRICS[key];
+  const ready = mode === "pct" || valueOk;
+
+  return (
+    <div
+      ref={panelRef}
+      role="dialog"
+      aria-label={initial ? "Edit metric filter" : "Add a metric filter"}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onCancel();
+          (panelRef.current?.parentElement?.querySelector("button") as HTMLButtonElement | null)?.focus();
+        }
+      }}
+      className="absolute top-full left-0 z-30 mt-2 w-[min(320px,calc(100vw-32px))] rounded border border-line bg-surface p-4 shadow-2xl shadow-black/40"
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!ready) return;
+          onSave(mode === "pct" ? { key, mode, min: pct } : { key, mode, min: Math.round(num * 1000) / 1000 });
+        }}
+        className="flex flex-col gap-4"
+      >
+        <div>
+          <label htmlFor="mf-metric" className={label}>
+            Metric
+          </label>
+          <div className="relative">
+            <select
+              ref={selectRef}
+              id="mf-metric"
+              value={key}
+              onChange={(e) => setKey(e.target.value as MetricKey)}
+              className={cn(control, "w-full cursor-pointer appearance-none pr-9 pl-3")}
+            >
+              {GROUP_ORDER.map((g) => (
+                <optgroup key={g} label={g === 0 ? "Overall" : GROUP_NAME[g]}>
+                  {METRIC_KEYS.filter((k) => METRICS[k].group === g).map((k) => (
+                    <option key={k} value={k} disabled={taken.includes(k) && k !== initial?.key}>
+                      {METRICS[k].label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-3" strokeWidth={1.8} />
+          </div>
+        </div>
+
+        <fieldset>
+          <legend className={label}>Keep players with</legend>
+          <div className="grid grid-cols-2 rounded border border-line p-0.5" role="radiogroup">
+            {(["pct", "value"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={mode === m}
+                onClick={() => setMode(m)}
+                className="h-8 cursor-pointer rounded-sm text-[13px] text-ink-2 transition-colors duration-150 aria-checked:bg-surface-2 aria-checked:font-medium aria-checked:text-ink"
+              >
+                {m === "pct" ? "A percentile of" : isPctUnit ? "A rate of" : "A per-90 value of"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        {mode === "pct" ? (
+          <fieldset>
+            <legend className="sr-only">Percentile threshold</legend>
+            <div className="grid grid-cols-2 gap-1.5" role="radiogroup">
+              {PCT_PRESETS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  role="radio"
+                  aria-checked={pct === p}
+                  onClick={() => setPct(p)}
+                  className="flex h-10 cursor-pointer flex-col items-start justify-center rounded border border-line px-2.5 text-left transition-colors duration-150 hover:border-ink-3 aria-checked:border-accent aria-checked:bg-accent-soft"
+                >
+                  <span className="text-[13px] leading-tight font-medium">{p === 50 ? "Top half" : `Top ${100 - p}%`}</span>
+                  <span className="tnum text-[11px] leading-tight text-ink-3">{ordinal(p)} percentile or higher</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-ink-3">Only players in the 2015/16 percentile pool have percentiles.</p>
+          </fieldset>
+        ) : (
+          <div>
+            <label htmlFor="mf-value" className={label}>
+              At least {isPctUnit ? "(%)" : "(per 90)"}
+            </label>
+            <input
+              id="mf-value"
+              type="number"
+              inputMode="decimal"
+              step={isPctUnit ? 1 : 0.01}
+              placeholder={isPctUnit ? "e.g. 85" : "e.g. 0.25"}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              className={cn(control, "tnum w-full px-3")}
+            />
+            <p className="mt-2 text-xs text-ink-3">Works for every competition, including those without percentiles.</p>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onCancel} className="caps h-9 cursor-pointer rounded px-3 text-[13px] font-semibold text-ink-3 hover:bg-surface-2 hover:text-ink">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!ready}
+            className="caps h-9 cursor-pointer rounded bg-accent px-4 text-[13px] font-semibold text-accent-ink transition-[filter] duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            {initial ? "Update" : "Add filter"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
@@ -253,6 +507,7 @@ export function SortHeader({
   color,
   align = "right",
   sticky = false,
+  highlighted = false,
 }: {
   sortKey: SortKey;
   label: string;
@@ -260,6 +515,7 @@ export function SortHeader({
   color?: string;
   align?: "left" | "right";
   sticky?: boolean;
+  highlighted?: boolean;
 }) {
   const { filters, update } = useSearch();
   const active = filters.sort === sortKey;
@@ -272,7 +528,12 @@ export function SortHeader({
     <th
       scope="col"
       aria-sort={active ? (filters.dir === "asc" ? "ascending" : "descending") : "none"}
-      className={cn("px-1.5 py-1.5 whitespace-nowrap", sticky && "sticky left-0 z-10 bg-surface", align === "right" ? "text-right" : "text-left")}
+      className={cn(
+        "px-1.5 py-1.5 whitespace-nowrap",
+        sticky && "sticky left-0 z-10 bg-surface",
+        highlighted && "bg-accent-soft/40",
+        align === "right" ? "text-right" : "text-left",
+      )}
     >
       <button
         type="button"
