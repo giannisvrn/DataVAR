@@ -11,7 +11,7 @@ import typer
 if TYPE_CHECKING:
     from football_pipeline.loaders._common import LoadResult
 
-app = typer.Typer(no_args_is_help=True, help="Football data platform pipeline.")
+app = typer.Typer(no_args_is_help=True, help="DataVAR pipeline.")
 load_app = typer.Typer(no_args_is_help=True, help="Load provider data into raw Parquet.")
 app.add_typer(load_app, name="load")
 

@@ -1,6 +1,6 @@
-# Football Data Platform: spec and checklist
+# DataVAR: spec and checklist
 
-Working name. Rename it once there's a better one.
+DataVAR is data plus VAR, the video assistant referee: the project turns match video into data and reviews it. The app runs at the free Vercel address until there's a reason to buy a domain.
 
 ## Why this exists
 
@@ -191,6 +191,5 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 
 ## Open questions
 
-- Project name and domain
 - Which amateur match to film, and when
 - Whether pitch control makes it in, or moves to after the move

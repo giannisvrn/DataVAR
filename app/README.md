@@ -1,6 +1,6 @@
 # App
 
-The scouting app for the football data platform. It is a Next.js 16 app that reads the marts in `../data/warehouse.duckdb` read-only.
+The DataVAR scouting app. It is a Next.js 16 app that reads the marts in `../data/warehouse.duckdb` read-only.
 
 ## Run it
 

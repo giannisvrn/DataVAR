@@ -19,9 +19,9 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Football Data", template: "%s · Football Data" },
+  title: { default: "DataVAR", template: "%s · DataVAR" },
   description:
-    "Scouting app built on open football data from StatsBomb, SkillCorner and Metrica Sports.",
+    "DataVAR: a scouting app built on open football data from StatsBomb, SkillCorner and Metrica Sports.",
 };
 
 export const viewport: Viewport = {

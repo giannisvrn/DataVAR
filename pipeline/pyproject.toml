@@ -1,7 +1,7 @@
 [project]
 name = "football-pipeline"
 version = "0.1.0"
-description = "Loaders, orchestration and models for the football data platform"
+description = "Loaders, orchestration and models for DataVAR"
 authors = [{ name = "Ioannis Vryonis" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [

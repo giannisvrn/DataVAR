@@ -36,10 +36,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2 border-b border-side-line px-3 py-2 lg:block lg:border-0 lg:px-3 lg:pt-5 lg:pb-0">
           <Link
             href="/players"
-            className="caps flex shrink-0 items-center gap-2 rounded px-1.5 py-1 text-[17px] font-bold text-white lg:mb-5"
+            aria-label="DataVAR home"
+            className="font-display flex shrink-0 items-center gap-2 rounded px-1.5 py-1 text-[21px] leading-none font-bold tracking-[0.01em] text-white lg:mb-5"
           >
             <BrandMark />
-            <span>Football Data</span>
+            <span aria-hidden>
+              Data<span className="text-accent">VAR</span>
+            </span>
           </Link>
 
           <nav aria-label="Main" className="-mx-1 min-w-0 flex-1 overflow-x-auto px-1 lg:mx-0 lg:overflow-visible lg:px-0">

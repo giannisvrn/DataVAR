@@ -1,4 +1,4 @@
-# Football Data Platform: rules for Claude
+# DataVAR: rules for Claude
 
 Read `SPEC.md` before starting work. It holds the plan, the architecture and the checklist.
 
