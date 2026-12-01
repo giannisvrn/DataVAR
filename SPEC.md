@@ -82,7 +82,8 @@ football-data-platform/
 | `player_similarity` | player × player (top 20) | Cosine similarity on standardised per-90 features |
 | `fct_tracking_frames` | frame × player | Partitioned Parquet, stays out of Postgres |
 | `fct_physical_match` | player × match | Distance, sprints, top speed from tracking |
-| `pipeline_runs`, `dq_results` | one row per run or check | Feeds the app's pipeline status page |
+| `ops.pipeline_runs`, `ops.dq_results` | one row per run, one per check in a run | Copied from Dagster's run history by `fdp status sync` and by sensors after every run. Feeds the app's pipeline status page |
+| `ops.table_row_counts`, `ops.lineage_nodes`, `ops.lineage_edges` | table × run, asset, dependency | Row counts after each run and the current asset graph, for the same page |
 
 ## Football models
 
@@ -147,7 +148,8 @@ Footage: film one amateur or 5-a-side match from a high, fixed position, landsca
 - [x] Player profile page: percentile pizza and table, shot map, VAEP by match, similar players, season switcher
 - [x] Pass and carry maps on the player profile (zone mart `fct_player_season_zones`, no raw events in the app)
 - [x] Compare page: up to three players, overlaid percentile radar, per-90 table, shot maps; reached from search, profiles and similar players
-- [ ] Pipeline status page
+- [x] Pipeline status page: last run and next run, run history, data-quality results per layer, row counts, interactive lineage from the asset graph
+- [ ] Scheduled GitHub Actions run calls `fdp status sync` after the job, so the page updates without the Dagster daemon
 - [ ] Deployed on Vercel, with a provider credit in the footer
 
 ### Weeks 4-5 (22 Dec to 4 Jan): CV pipeline

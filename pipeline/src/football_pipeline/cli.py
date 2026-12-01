@@ -189,5 +189,42 @@ def dagster(ctx: typer.Context) -> None:
     raise typer.Exit(code=code)
 
 
+status_app = typer.Typer(no_args_is_help=True, help="Pipeline status for the app.")
+app.add_typer(status_app, name="status")
+
+
+@status_app.command("sync")
+def status_sync(
+    limit: Annotated[int, typer.Option(help="How many recent runs to copy.")] = 60,
+) -> None:
+    """Copy Dagster run history, check results and row counts into the warehouse.
+
+    The sensors do this after every scheduled run; use this after running the
+    job without the Dagster daemon (CI, `dagster job execute`).
+    """
+    from dagster import DagsterInstance
+
+    from football_pipeline.paths import data_dir
+
+    home = (data_dir() / "dagster").resolve()
+    os.environ.setdefault("DAGSTER_HOME", str(home))
+    home.mkdir(parents=True, exist_ok=True)
+
+    from football_pipeline import status
+    from football_pipeline.definitions import SCHEDULE_INFO, defs
+
+    result = status.sync_status(
+        DagsterInstance.get(),
+        data_dir() / "warehouse.duckdb",
+        defs,
+        limit=limit,
+        info=SCHEDULE_INFO,
+    )
+    typer.echo(
+        f"Synced {result.runs} runs, {result.checks} check results, "
+        f"{result.tables_counted} table counts."
+    )
+
+
 if __name__ == "__main__":
     app()

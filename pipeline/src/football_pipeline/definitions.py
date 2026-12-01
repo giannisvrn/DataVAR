@@ -19,6 +19,7 @@ from collections.abc import Iterator, Mapping
 from typing import Any
 
 import dagster as dg
+import duckdb
 import pyarrow.parquet as pq
 from dagster_dbt import (
     DagsterDbtTranslator,
@@ -29,7 +30,7 @@ from dagster_dbt import (
 )
 from pydantic import Field
 
-from football_pipeline import raw, valuation
+from football_pipeline import raw, status, valuation
 from football_pipeline.loaders import metrica, skillcorner, statsbomb
 from football_pipeline.loaders._common import LoadResult, match_file
 from football_pipeline.paths import DBT_DIR, data_dir, raw_dir
@@ -356,10 +357,52 @@ daily_schedule = dg.ScheduleDefinition(
     default_status=dg.DefaultScheduleStatus.RUNNING,
 )
 
+SCHEDULE_INFO = {
+    "schedule_cron": daily_schedule.cron_schedule
+    if isinstance(daily_schedule.cron_schedule, str)
+    else "; ".join(daily_schedule.cron_schedule),
+    "schedule_timezone": daily_schedule.execution_timezone or "UTC",
+    "job_name": daily_job.name,
+}
+
+
+def _record_status(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
+    """Copy run history into the warehouse for the app's pipeline page."""
+    try:
+        status.sync_status(
+            context.instance, data_dir() / "warehouse.duckdb", defs, info=SCHEDULE_INFO
+        )
+    except duckdb.IOException as err:
+        # Another process (the app in dev, an open notebook) holds the warehouse.
+        # The next sync re-reads every recent run, so nothing is lost.
+        return dg.SkipReason(f"Warehouse busy, status not synced: {err}")
+    return None
+
+
+@dg.run_status_sensor(
+    run_status=dg.DagsterRunStatus.SUCCESS,
+    monitored_jobs=[daily_job],
+    default_status=dg.DefaultSensorStatus.RUNNING,
+    description="After a successful daily run, copy run history into the warehouse.",
+)
+def record_success(context: dg.RunStatusSensorContext) -> dg.SkipReason | None:
+    return _record_status(context)
+
+
+@dg.run_failure_sensor(
+    monitored_jobs=[daily_job],
+    default_status=dg.DefaultSensorStatus.RUNNING,
+    description="After a failed daily run, copy run history into the warehouse.",
+)
+def record_failure(context: dg.RunFailureSensorContext) -> dg.SkipReason | None:
+    return _record_status(context)
+
+
 defs = dg.Definitions(
     assets=[*INGEST_ASSETS.values(), *RAW_TABLE_SPECS, action_values, football_dbt],
     asset_checks=[c for p in INGEST_ASSETS for c in _ingest_checks(p)],
     jobs=[daily_job],
     schedules=[daily_schedule],
+    sensors=[record_success, record_failure],
     resources={"dbt": DbtCliResource(project_dir=dbt_project, profiles_dir=str(DBT_DIR))},
 )
